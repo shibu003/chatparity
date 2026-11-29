@@ -282,7 +282,7 @@ def table_rows(question, cond, runs):
     """One line per distinct output, with the run numbers that produced it."""
     seen = {}
     for i, x in enumerate(runs, 1):
-        calls = [c["function"] for c in x.get("tool_calls") or []]
+        calls = [c.get("function", c) for c in x.get("tool_calls") or []]
         text = x["text"] if "text" in x else x.get("response", x.get("content"))
         seen.setdefault((text or "", json.dumps(calls, ensure_ascii=False) if calls else "none"), []).append(i)
     out = []
