@@ -1,3 +1,157 @@
 # ollama-parity
 
-Work in progress (v0.1).
+Does the prompt Ollama builds match the one the model's Hugging Face chat template builds?
+`ollama-parity` renders the same conversations both ways, diffs the two strings, counts
+tokens with the model's own tokenizer, and puts each difference into a coarse category.
+It reports differences. It does not say why they exist and does not propose fixes.
+
+## 10 small models (Ollama 0.32.9, 2026-11-28)
+
+Cells: category of the difference (HF tokens vs Ollama tokens). `match` = byte-identical.
+
+| Ollama model | HF reference | plain | tools | multiturn_tool | tool call, 3 real runs* |
+|---|---|---|---|---|---|
+| qwen3:0.6b | Qwen/Qwen3-0.6B | think=false: text_injected (19 vs 23)<br>think=true: text_injected (15 vs 17) | think=false: whitespace+tool_schema+text_injected (168 vs 152)<br>think=true: same (164 vs 146) | think=false: same (216 vs 199)<br>think=true: same (212 vs 193) | tool_calls ×3 |
+| qwen2.5:0.5b | Qwen/Qwen2.5-0.5B-Instruct | match | tool_schema+whitespace (180 vs 160) | tool_schema+whitespace (233 vs 212) | tool_calls ×3 |
+| llama3.2:1b | unsloth/Llama-3.2-1B-Instruct [^llama] | bos_eos+system_wrapper (42 vs 31) | bos_eos+system_wrapper+whitespace+tool_schema (191 vs 163) | bos_eos+system_wrapper+tool_schema+whitespace+text_injected (235 vs 106) | tool_calls ×3 |
+| gemma3:1b | google/gemma-3-1b-it | bos_eos (16 vs 15) [^gemma] | Ollama: no tools capability | Ollama: no tools capability | – |
+| smollm2:135m | HuggingFaceTB/SmolLM2-135M-Instruct | match | Ollama: no tools capability | Ollama: no tools capability | – |
+| granite3.1-dense:2b | ibm-granite/granite-3.1-2b-instruct | system_wrapper+bos_eos (66 vs 51) | system_wrapper+tool_schema+whitespace (230 vs 102) | system_wrapper+tool_schema+whitespace+text_injected (256 vs 149) | tool call leaked as text ×3 |
+| ministral-3:3b | mistralai/Ministral-3-3B-Instruct-2512 | bos_eos+system_wrapper+whitespace (550 vs 559) | bos_eos+system_wrapper+whitespace+tool_schema (621 vs 615) | bos_eos+system_wrapper+whitespace+tool_schema (650 vs 643) | tool_calls ×3 |
+| phi4-mini | microsoft/Phi-4-mini-instruct | match | tool_schema (12 vs 74) [^phi] | tool_schema (30 vs 108) [^phi] | tool_calls ×3 |
+| deepseek-r1:1.5b | deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B | think=false/true: bos_eos+text_injected (12 vs 9) | think=false/true: bos_eos+text_injected (14 vs 11) [^deepseek] | think=false/true: bos_eos (69 vs 68) | plain text, no tool call ×3 |
+| hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M | unsloth/Qwen3-0.6B | think=false/true: match | think=false: tool_schema (168 vs 167)<br>think=true: tool_schema (164 vs 163) [^order] | think=false: tool_schema (216 vs 215)<br>think=true: tool_schema (212 vs 211) [^order] | tool_calls ×3 |
+
+9 of the 10 show at least one difference outside whitespace and dates. Most are not
+one-line bugs: read the notes below before counting them.
+
+- The table was produced by the pre-v0.1 survey script, which also ran real inference
+  (\* last column: does `/api/chat` return `tool_calls`, plain text, or the call as text).
+  v0.1 drops that and only renders and compares. v0.1 was re-run on `qwen3:0.6b` and
+  `gemma3:1b` (the two models still present locally) and reproduced every token count
+  above. The other eight were not re-run because that would need re-downloading them.
+- v0.1 renders the HF side even when Ollama refuses the case. So `gemma3:1b`
+  `multiturn_tool` now reports `error_hf_render+error_unsupported`: the HF template
+  itself raises `Conversation roles must alternate`.
+- Categories are heuristics: `tool_schema`, `system_wrapper`, `text_injected`, `bos_eos`,
+  `other`, plus `whitespace` and `dynamic_content` (dates), which are not counted. The raw
+  differing spans are kept in the result file for a human to judge.
+
+**Layer note.** This compares the *template rendering* only: the string each side
+produces from the chat template. Tokenization inside the Ollama runtime is a separate
+layer. For example, a BOS token the runtime adds on its own, or how llama.cpp splits
+text next to special tokens, is not visible here.
+
+[^order]: **Key order only.** In all four cases the two strings have the same length and
+the same multiset of characters. The one change is the key order inside the tool's
+`parameters` object: HF keeps the input order (`type, properties, required`) and Ollama
+emits `type, required, properties`. The same characters then split into one token
+fewer (`"}` + `},` on the HF side, `"}}` on the Ollama side). It is not a trailing
+newline, a BOS token, or whitespace. In a separate pre-v0.1 check on a local model with
+the same weights (HF side `Qwen/Qwen3-0.6B`), reordering the HF input to Ollama's order
+made all six renders match. Why Ollama reorders the keys was not determined.
+
+[^gemma]: **BOS only.** The only difference is `<bos>` at the start of the HF render,
+which Ollama's template does not emit. In a separate check (llama-server `/tokenize` on
+the Ollama runner, outside this tool's scope) the runtime adds `<bos>` itself. That
+check also found other runtime-level differences (`▁user` / `▁model` after special
+tokens, an extra space token after `<end_of_turn>`), which a template comparison cannot
+see.
+
+[^phi]: **The HF template does not read `tools`.** The template in
+`microsoft/Phi-4-mini-instruct` (revision `cfbefac…`) never reads the `tools` argument.
+It prints tools only when a system message carries a `tools` string. So the HF render of
+the `tools` case contains no tool text. All 62 extra tokens (78 in `multiturn_tool`) are
+on the Ollama side: a default system line plus the tool list as JSON. The difference
+reflects how tools are passed, not necessarily a defect on either side.
+`template_variables` in the result file shows this: `tools` is absent.
+
+[^deepseek]: **Not tools.** Neither rendered string contains any tool text. The HF
+template in `deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B` never reads `tools`, and the
+Ollama render had none either. The 3 tokens are the HF side's leading
+`<｜begin▁of▁sentence｜>` (1) and the trailing `<think>` `\n` (2) after `<｜Assistant｜>`.
+Unexplained: under the same manifest digest (`e0979632db5a…`), the template blob now in
+the Ollama registry has a different sha256 (`c5ad996bda6e…`) from the template
+`/api/show` returned during the run (`b6835114b730…`). Its `think=false` branch would
+emit text the recorded render lacks. This was not investigated further.
+
+[^llama]: The HF side for `llama3.2:1b` is Unsloth's copy, `unsloth/Llama-3.2-1B-Instruct`,
+because the official repo is gated. Its `chat_template` matched the official repo's
+public metadata exactly (3827 chars, sha256 `5816fce10444…`). Its token IDs matched
+the Ollama runner's `/tokenize` on 8 strings. Comparison against the official tokenizer
+files themselves was not possible (gated).
+
+## Why
+
+Ollama builds the prompt with its own template engine. For the library models above
+that is a Go template written for Ollama. For the `hf.co/unsloth/Qwen3-0.6B-GGUF` row,
+`/api/show` returned a template whose sha256 equals the HF chat template's
+(`5da44855ab7e…`), and the rendered strings still differ in key order. When the prompt it builds
+drifts from the one the model was trained on, tool calling and thinking can behave
+differently, and nothing tells you. Seeing the drift used to mean hand-diffing two
+strings per model, per flag, per conversation. This tool does that diff and keeps the
+evidence: both strings' hashes, the flags, the Ollama version, and the model digest.
+
+## Use
+
+Three stages, each with its own dependency:
+
+| stage | input | needs |
+|---|---|---|
+| `render-hf` | cases + HF `tokenizer_config.json` / `chat_template.jinja` | `jinja2>=3.1.6` |
+| `render-ollama` | cases + a model tag already in `ollama list` | stdlib only |
+| `compare` | both render files + `tokenizer.json` | `tokenizers` |
+
+```sh
+python ollama_parity.py render-hf --hf Qwen/Qwen3-0.6B --think false --think true --out hf.json
+python ollama_parity.py render-ollama --model qwen3:0.6b --think false --think true --out ol.json
+python ollama_parity.py compare hf.json ol.json --out result.json   # exit 1 = substantive difference
+```
+
+- `--hf` takes a Hub repo id or a local directory. Gated repos read `HF_TOKEN` from
+  the environment.
+- `render-ollama` never pulls or deletes models. It uses the `_debug_render_only` field
+  of `/api/chat` (present in Ollama 0.32.9), so nothing is generated.
+- The HF render does not use `transformers`. It rebuilds the environment that
+  `transformers` 5.24.1 `apply_chat_template` uses: sandbox, `trim_blocks` /
+  `lstrip_blocks`, its `tojson`, `raise_exception`, `strftime_now`, special tokens,
+  `chat_template.jinja` before `tokenizer_config.json`, and `None` keys dropped. On the
+  10 models above it reproduced all 35 stored `transformers` renders byte for byte
+  (dates masked). Through `tokenizers` alone, it also reproduced every stored token count
+  and first-difference index.
+
+### Cases
+
+`cases.json` holds the conversations, written once in Hugging Face message form.
+`render-ollama` converts them to Ollama's form: a tool message's `name` becomes
+`tool_name`, and `tool_calls` drop `type`.
+
+```json
+{"schema": "ollama-parity.cases/0.1",
+ "tools": {"weather": [{"type": "function", "function": {"name": "get_weather", "parameters": {...}}}]},
+ "cases": [{"id": "tools", "tools": "weather", "messages": [{"role": "user", "content": "..."}]}]}
+```
+
+Tool-call `arguments` must be objects, not JSON strings, so double encoding cannot fake a
+difference. Render flags come from the command line, not from the model: `--think` is
+repeatable (`none` | `false` | `true`), and `add_generation_prompt` is always true.
+
+### Result file
+
+`compare` writes `ollama-parity.result/0.1`:
+
+- `hf`: source, revision, `template_sha256`, `template_variables`, special tokens.
+- `ollama`: tag, version, full model `digest`, `template_sha256`, capabilities.
+- `tokenizer_sha256`.
+- Per case and flag: `categories`, differing `spans`, token counts, first differing token
+  index with context, and errors from either side.
+
+Local paths are never written; a local directory is recorded as `local:<dirname>`.
+
+## Test
+
+```sh
+python test_ollama_parity.py    # needs jinja2 + tokenizers; no network, no Ollama
+```
+
+Each stage is also run in a subprocess with the other stage's library blocked.
