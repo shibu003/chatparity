@@ -1,0 +1,42 @@
+{
+  "schema": "ollama-parity.result/0.1",
+  "tool_version": "0.1.0",
+  "cases_sha256": "e25c68e25bf0880295c6ba8c0c9e2409967798e54bfad7994d9cba1577c5ae23",
+  "hf": {
+    "source": "unsloth/Qwen3-0.6B",
+    "trainer": "SFTTrainer",
+    "bos_token": null,
+    "eos_token": "<|im_end|>"
+  },
+  "ollama": {
+    "tag": "qwen3-0.6b-hf",
+    "version": "0.32.9",
+    "digest": "221a4a96d9e35c63f66e54f8add5ec0f6592bc8113a17f267291495ec52ddb36",
+    "template_sha256": "87a2728cb8dc9fe424d624542f6060ec05a1d285ebbec578bb078900e33396b5",
+    "capabilities": [
+      "tools",
+      "thinking",
+      "completion"
+    ],
+    "renderer": null,
+    "parser": null
+  },
+  "tokenizer_source": "local:tokenizer.json",
+  "tokenizer_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+  "cases": [
+    {
+      "case": "dump",
+      "flags": {
+        "add_generation_prompt": true,
+        "think": null
+      },
+      "categories": [
+        "match"
+      ],
+      "spans": [],
+      "hf_tokens": 146,
+      "ollama_tokens": 146,
+      "first_diff_index": null
+    }
+  ]
+}

@@ -5,7 +5,8 @@ the trainer runs:
     dump(trainer, messages, "parity_dump.json", tools=tools)   # messages: the prompt only
     # then, on the machine with Ollama:  chatparity check parity_dump.json --model TAG
 
-`messages` must be the prompt of the trainer's first sample (everything before the reply).
+`messages` must be the prompt (everything before the reply) of the sample in the first
+batch. With a shuffling dataloader that is not necessarily the first sample.
 """
 import json
 

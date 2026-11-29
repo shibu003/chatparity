@@ -198,7 +198,9 @@ dump(trainer, messages, "parity_dump.json", tools=tools)  # messages: the prompt
 
 It takes the first batch of the trainer's own dataloader and keeps the tokens before the
 first label that is not -100, so response-only masking (for example
-`train_on_responses_only`) has to be on. Then, where Ollama is:
+`train_on_responses_only`) has to be on. The first batch is not necessarily your first
+sample if the dataloader shuffles; with more than one sample, make `messages` match what
+is drawn (or dump from a one-sample dataset). Then, where Ollama is:
 
 ```sh
 chatparity check parity_dump.json --model qwen3:0.6b --out result.json
