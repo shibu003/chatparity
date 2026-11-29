@@ -1,0 +1,8 @@
+.env*
+.dev.vars*
+*.log
+__pycache__/
+.venv/
+results/
+NOTES-local*
+.DS_Store
