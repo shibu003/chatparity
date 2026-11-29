@@ -118,7 +118,8 @@ def test_render_hf(d):
     check("hf: schema", r.get("schema") == op.SCHEMA_RENDER)
     jobs = {(j["case"], j["flags"]["think"]): j for j in r["jobs"]}
     got = jobs[("tools", False)].get("text")
-    want = '<s><|user|>weather?\nTOOLS:[{"name": "f", "d": "東京"}]NOTHINK<|assistant|>'
+    # expected string produced by transformers 5.24.1 render_jinja_template on the same inputs
+    want = '<s><|user|>weather?TOOLS:[{"name": "f", "d": "東京"}]NOTHINK<|assistant|>'
     check("hf: transformers-compatible render (trim/lstrip, tojson ensure_ascii=False, dict bos)", got == want, repr(got))
     check("hf: chat_template.jinja wins over tokenizer_config", "CONFIG" not in (got or ""))
     check("hf: think=None does not set enable_thinking", "NOTHINK" not in jobs[("tools", None)]["text"])
@@ -199,7 +200,7 @@ def test_classify():
         (bos + base, bos + bos + base, ["bos_eos"], True),
         ("<|user|>\nhi<|end|>\n", "<|system|>\nBe nice.<|end|>\n<|user|>\nhi<|end|>\n", ["system_wrapper"], False),
     ]:
-        got, _ = op.classify(hf, ol, u if tools else "hi", tools, bos, "</s>")
+        got, _ = op.classify(hf, ol, u if tools else "hi", ("get_weather",) if tools else (), bos, "</s>")
         check("classify: %s" % want[0], got == want, got)
 
 
