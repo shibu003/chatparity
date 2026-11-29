@@ -1,0 +1,980 @@
+{
+ "schema": "chatparity.tool_call_experiment/0.1",
+ "date": "2026-11-28",
+ "options": {
+  "temperature": 0,
+  "seed": 42,
+  "num_predict": 256
+ },
+ "runs": 3,
+ "tools": [
+  {
+   "type": "function",
+   "function": {
+    "name": "get_weather",
+    "description": "Get the current weather for a city.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "city": {
+       "type": "string",
+       "description": "City name"
+      }
+     },
+     "required": [
+      "city"
+     ]
+    }
+   }
+  }
+ ],
+ "questions": {
+  "tokyo": "What is the weather in Tokyo right now?",
+  "london": "Do I need an umbrella in London today?",
+  "cairo": "How warm is it in Cairo at the moment?"
+ },
+ "models": [
+  {
+   "model": "granite3.1-dense:2b",
+   "ollama": {
+    "tag": "granite3.1-dense:2b",
+    "version": "0.32.9",
+    "digest": "fba1ad01113e0dea1bd9817fa41852e98ddada7a07a3c1cddffef8d588e1fa1e",
+    "template_sha256": "f76a906816c425b37efb5d80c11318445aee26b65a0de9da500fced261131f37",
+    "capabilities": [
+     "completion",
+     "tools"
+    ],
+    "renderer": null,
+    "parser": null
+   },
+   "hf": {
+    "source": "ibm-granite/granite-3.1-2b-instruct",
+    "revision": "bbc2aed595bd38bd770263dc3ab831db9794441d",
+    "template_sha256": "08962c2f15d56767854b46dfc4070b37f4c443551833bba65b417191735f3187",
+    "template_variables": [
+     "add_generation_prompt",
+     "controls",
+     "documents",
+     "loop_messages",
+     "messages",
+     "system_message",
+     "tools"
+    ],
+    "renderer": "jinja2 3.1.6",
+    "bos_token": "<|end_of_text|>",
+    "eos_token": "<|end_of_text|>",
+    "unk_token": "<|end_of_text|>",
+    "pad_token": "<|end_of_text|>"
+   },
+   "think": null,
+   "questions": [
+    {
+     "id": "tokyo",
+     "prompts": {
+      "raw_hf": "<|start_of_role|>system<|end_of_role|>Knowledge Cutoff Date: April 2024.\nToday's Date: November 28, 2026.\nYou are Granite, developed by IBM. You are a helpful AI assistant with access to the following tools. When a tool is required to answer the user's query, respond with <|tool_call|> followed by a JSON list of tools used. If a tool does not exist in the provided list of tools, notify the user that you do not have the ability to fulfill the request.<|end_of_text|>\n<|start_of_role|>tools<|end_of_role|>[\n    {\n        \"type\": \"function\",\n        \"function\": {\n            \"name\": \"get_weather\",\n            \"description\": \"Get the current weather for a city.\",\n            \"parameters\": {\n                \"type\": \"object\",\n                \"properties\": {\n                    \"city\": {\n                        \"type\": \"string\",\n                        \"description\": \"City name\"\n                    }\n                },\n                \"required\": [\n                    \"city\"\n                ]\n            }\n        }\n    }\n]<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>What is the weather in Tokyo right now?<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>",
+      "raw_ollama": "<|start_of_role|>system<|end_of_role|>Knowledge Cutoff Date: April 2024.\nYou are Granite, developed by IBM.<|end_of_text|>\n<|start_of_role|>tools<|end_of_role|>[\n{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"Get the current weather for a city.\",\"parameters\":{\"type\":\"object\",\"required\":[\"city\"],\"properties\":{\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n]<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>What is the weather in Tokyo right now?<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+     },
+     "results": {
+      "chat": [
+       {
+        "outcome": "leaked_text",
+        "content": "[function call]{ \"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\" } }",
+        "tool_calls": [],
+        "prompt_eval_count": 102,
+        "eval_count": 26,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "leaked_text",
+        "content": "[function call]{ \"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\" } }",
+        "tool_calls": [],
+        "prompt_eval_count": 102,
+        "eval_count": 26,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "leaked_text",
+        "content": "[function call]{ \"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\" } }",
+        "tool_calls": [],
+        "prompt_eval_count": 102,
+        "eval_count": 26,
+        "done_reason": "stop"
+       }
+      ],
+      "raw_hf": [
+       {
+        "outcome": "other_with_get_weather",
+        "response": "<tool_call>[{\"arguments\": {\"city\": \"Tokyo\"}, \"name\": \"get_weather\"}]",
+        "first_tokens": [
+         "<",
+         "tool",
+         "_",
+         "call",
+         ">",
+         "[{\""
+        ],
+        "post_hoc_literal_tool_call": true,
+        "prompt_tokens_expected": 230,
+        "prompt_eval_count": 230,
+        "eval_count": 25,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "other_with_get_weather",
+        "response": "<tool_call>[{\"arguments\": {\"city\": \"Tokyo\"}, \"name\": \"get_weather\"}]",
+        "first_tokens": [
+         "<",
+         "tool",
+         "_",
+         "call",
+         ">",
+         "[{\""
+        ],
+        "post_hoc_literal_tool_call": true,
+        "prompt_tokens_expected": 230,
+        "prompt_eval_count": 230,
+        "eval_count": 25,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "other_with_get_weather",
+        "response": "<tool_call>[{\"arguments\": {\"city\": \"Tokyo\"}, \"name\": \"get_weather\"}]",
+        "first_tokens": [
+         "<",
+         "tool",
+         "_",
+         "call",
+         ">",
+         "[{\""
+        ],
+        "post_hoc_literal_tool_call": true,
+        "prompt_tokens_expected": 230,
+        "prompt_eval_count": 230,
+        "eval_count": 25,
+        "done_reason": "stop"
+       }
+      ],
+      "raw_ollama": [
+       {
+        "outcome": "other_with_get_weather",
+        "response": "[function call]{ \"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\" } }",
+        "first_tokens": [
+         "[",
+         "function",
+         " call",
+         "]{",
+         " \"",
+         "name"
+        ],
+        "post_hoc_literal_tool_call": false,
+        "prompt_tokens_expected": 102,
+        "prompt_eval_count": 102,
+        "eval_count": 26,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "other_with_get_weather",
+        "response": "[function call]{ \"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\" } }",
+        "first_tokens": [
+         "[",
+         "function",
+         " call",
+         "]{",
+         " \"",
+         "name"
+        ],
+        "post_hoc_literal_tool_call": false,
+        "prompt_tokens_expected": 102,
+        "prompt_eval_count": 102,
+        "eval_count": 26,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "other_with_get_weather",
+        "response": "[function call]{ \"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\" } }",
+        "first_tokens": [
+         "[",
+         "function",
+         " call",
+         "]{",
+         " \"",
+         "name"
+        ],
+        "post_hoc_literal_tool_call": false,
+        "prompt_tokens_expected": 102,
+        "prompt_eval_count": 102,
+        "eval_count": 26,
+        "done_reason": "stop"
+       }
+      ]
+     }
+    },
+    {
+     "id": "london",
+     "prompts": {
+      "raw_hf": "<|start_of_role|>system<|end_of_role|>Knowledge Cutoff Date: April 2024.\nToday's Date: November 28, 2026.\nYou are Granite, developed by IBM. You are a helpful AI assistant with access to the following tools. When a tool is required to answer the user's query, respond with <|tool_call|> followed by a JSON list of tools used. If a tool does not exist in the provided list of tools, notify the user that you do not have the ability to fulfill the request.<|end_of_text|>\n<|start_of_role|>tools<|end_of_role|>[\n    {\n        \"type\": \"function\",\n        \"function\": {\n            \"name\": \"get_weather\",\n            \"description\": \"Get the current weather for a city.\",\n            \"parameters\": {\n                \"type\": \"object\",\n                \"properties\": {\n                    \"city\": {\n                        \"type\": \"string\",\n                        \"description\": \"City name\"\n                    }\n                },\n                \"required\": [\n                    \"city\"\n                ]\n            }\n        }\n    }\n]<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>Do I need an umbrella in London today?<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>",
+      "raw_ollama": "<|start_of_role|>system<|end_of_role|>Knowledge Cutoff Date: April 2024.\nYou are Granite, developed by IBM.<|end_of_text|>\n<|start_of_role|>tools<|end_of_role|>[\n{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"Get the current weather for a city.\",\"parameters\":{\"type\":\"object\",\"required\":[\"city\"],\"properties\":{\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n]<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>Do I need an umbrella in London today?<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+     },
+     "results": {
+      "chat": [
+       {
+        "outcome": "leaked_text",
+        "content": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]",
+        "tool_calls": [],
+        "prompt_eval_count": 103,
+        "eval_count": 24,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "leaked_text",
+        "content": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]",
+        "tool_calls": [],
+        "prompt_eval_count": 103,
+        "eval_count": 24,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "leaked_text",
+        "content": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]",
+        "tool_calls": [],
+        "prompt_eval_count": 103,
+        "eval_count": 24,
+        "done_reason": "stop"
+       }
+      ],
+      "raw_hf": [
+       {
+        "outcome": "other_with_get_weather",
+        "response": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]",
+        "first_tokens": [
+         "<",
+         "tool",
+         "_",
+         "call",
+         ">",
+         "[{\""
+        ],
+        "post_hoc_literal_tool_call": true,
+        "prompt_tokens_expected": 231,
+        "prompt_eval_count": 231,
+        "eval_count": 24,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "other_with_get_weather",
+        "response": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]",
+        "first_tokens": [
+         "<",
+         "tool",
+         "_",
+         "call",
+         ">",
+         "[{\""
+        ],
+        "post_hoc_literal_tool_call": true,
+        "prompt_tokens_expected": 231,
+        "prompt_eval_count": 231,
+        "eval_count": 24,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "other_with_get_weather",
+        "response": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]",
+        "first_tokens": [
+         "<",
+         "tool",
+         "_",
+         "call",
+         ">",
+         "[{\""
+        ],
+        "post_hoc_literal_tool_call": true,
+        "prompt_tokens_expected": 231,
+        "prompt_eval_count": 231,
+        "eval_count": 24,
+        "done_reason": "stop"
+       }
+      ],
+      "raw_ollama": [
+       {
+        "outcome": "other_with_get_weather",
+        "response": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]",
+        "first_tokens": [
+         "<",
+         "tool",
+         "_",
+         "call",
+         ">",
+         "[{\""
+        ],
+        "post_hoc_literal_tool_call": true,
+        "prompt_tokens_expected": 103,
+        "prompt_eval_count": 103,
+        "eval_count": 24,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "other_with_get_weather",
+        "response": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]",
+        "first_tokens": [
+         "<",
+         "tool",
+         "_",
+         "call",
+         ">",
+         "[{\""
+        ],
+        "post_hoc_literal_tool_call": true,
+        "prompt_tokens_expected": 103,
+        "prompt_eval_count": 103,
+        "eval_count": 24,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "other_with_get_weather",
+        "response": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]",
+        "first_tokens": [
+         "<",
+         "tool",
+         "_",
+         "call",
+         ">",
+         "[{\""
+        ],
+        "post_hoc_literal_tool_call": true,
+        "prompt_tokens_expected": 103,
+        "prompt_eval_count": 103,
+        "eval_count": 24,
+        "done_reason": "stop"
+       }
+      ]
+     }
+    },
+    {
+     "id": "cairo",
+     "prompts": {
+      "raw_hf": "<|start_of_role|>system<|end_of_role|>Knowledge Cutoff Date: April 2024.\nToday's Date: November 28, 2026.\nYou are Granite, developed by IBM. You are a helpful AI assistant with access to the following tools. When a tool is required to answer the user's query, respond with <|tool_call|> followed by a JSON list of tools used. If a tool does not exist in the provided list of tools, notify the user that you do not have the ability to fulfill the request.<|end_of_text|>\n<|start_of_role|>tools<|end_of_role|>[\n    {\n        \"type\": \"function\",\n        \"function\": {\n            \"name\": \"get_weather\",\n            \"description\": \"Get the current weather for a city.\",\n            \"parameters\": {\n                \"type\": \"object\",\n                \"properties\": {\n                    \"city\": {\n                        \"type\": \"string\",\n                        \"description\": \"City name\"\n                    }\n                },\n                \"required\": [\n                    \"city\"\n                ]\n            }\n        }\n    }\n]<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>How warm is it in Cairo at the moment?<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>",
+      "raw_ollama": "<|start_of_role|>system<|end_of_role|>Knowledge Cutoff Date: April 2024.\nYou are Granite, developed by IBM.<|end_of_text|>\n<|start_of_role|>tools<|end_of_role|>[\n{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"Get the current weather for a city.\",\"parameters\":{\"type\":\"object\",\"required\":[\"city\"],\"properties\":{\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n]<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>How warm is it in Cairo at the moment?<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+     },
+     "results": {
+      "chat": [
+       {
+        "outcome": "leaked_text",
+        "content": "<tool_call>[{\"arguments\": {\"city\": \"Cairo\"}, \"name\": \"get_weather\"}]",
+        "tool_calls": [],
+        "prompt_eval_count": 103,
+        "eval_count": 24,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "leaked_text",
+        "content": "<tool_call>[{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Cairo\"}}]",
+        "tool_calls": [],
+        "prompt_eval_count": 103,
+        "eval_count": 25,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "leaked_text",
+        "content": "<tool_call>[{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Cairo\"}}]",
+        "tool_calls": [],
+        "prompt_eval_count": 103,
+        "eval_count": 25,
+        "done_reason": "stop"
+       }
+      ],
+      "raw_hf": [
+       {
+        "outcome": "other_with_get_weather",
+        "response": "<tool_call>[{\"arguments\": {\"city\": \"Cairo\"}, \"name\": \"get_weather\"}]",
+        "first_tokens": [
+         "<",
+         "tool",
+         "_",
+         "call",
+         ">",
+         "[{\""
+        ],
+        "post_hoc_literal_tool_call": true,
+        "prompt_tokens_expected": 231,
+        "prompt_eval_count": 231,
+        "eval_count": 24,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "other_with_get_weather",
+        "response": "<tool_call>[{\"arguments\": {\"city\": \"Cairo\"}, \"name\": \"get_weather\"}]",
+        "first_tokens": [
+         "<",
+         "tool",
+         "_",
+         "call",
+         ">",
+         "[{\""
+        ],
+        "post_hoc_literal_tool_call": true,
+        "prompt_tokens_expected": 231,
+        "prompt_eval_count": 231,
+        "eval_count": 24,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "other_with_get_weather",
+        "response": "<tool_call>[{\"arguments\": {\"city\": \"Cairo\"}, \"name\": \"get_weather\"}]",
+        "first_tokens": [
+         "<",
+         "tool",
+         "_",
+         "call",
+         ">",
+         "[{\""
+        ],
+        "post_hoc_literal_tool_call": true,
+        "prompt_tokens_expected": 231,
+        "prompt_eval_count": 231,
+        "eval_count": 24,
+        "done_reason": "stop"
+       }
+      ],
+      "raw_ollama": [
+       {
+        "outcome": "other_with_get_weather",
+        "response": "<tool_call>[{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Cairo\"}}]",
+        "first_tokens": [
+         "<",
+         "tool",
+         "_",
+         "call",
+         ">",
+         "[{\""
+        ],
+        "post_hoc_literal_tool_call": true,
+        "prompt_tokens_expected": 103,
+        "prompt_eval_count": 103,
+        "eval_count": 25,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "other_with_get_weather",
+        "response": "<tool_call>[{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Cairo\"}}]",
+        "first_tokens": [
+         "<",
+         "tool",
+         "_",
+         "call",
+         ">",
+         "[{\""
+        ],
+        "post_hoc_literal_tool_call": true,
+        "prompt_tokens_expected": 103,
+        "prompt_eval_count": 103,
+        "eval_count": 25,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "other_with_get_weather",
+        "response": "<tool_call>[{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Cairo\"}}]",
+        "first_tokens": [
+         "<",
+         "tool",
+         "_",
+         "call",
+         ">",
+         "[{\""
+        ],
+        "post_hoc_literal_tool_call": true,
+        "prompt_tokens_expected": 103,
+        "prompt_eval_count": 103,
+        "eval_count": 25,
+        "done_reason": "stop"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "model": "qwen3:0.6b",
+   "ollama": {
+    "tag": "qwen3:0.6b",
+    "version": "0.32.9",
+    "digest": "7df6b6e09427a769808717c0a93cadc4ae99ed4eb8bf5ca557c90846becea435",
+    "template_sha256": "ae370d884f108d16e7cc8fd5259ebc5773a0afa6e078b11f4ed7e39a27e0dfc4",
+    "capabilities": [
+     "completion",
+     "tools",
+     "thinking"
+    ],
+    "renderer": null,
+    "parser": null
+   },
+   "hf": {
+    "source": "Qwen/Qwen3-0.6B",
+    "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "template_variables": [
+     "add_generation_prompt",
+     "content",
+     "enable_thinking",
+     "messages",
+     "reasoning_content",
+     "tools"
+    ],
+    "renderer": "jinja2 3.1.6",
+    "eos_token": "<|im_end|>",
+    "pad_token": "<|endoftext|>"
+   },
+   "think": false,
+   "questions": [
+    {
+     "id": "tokyo",
+     "prompts": {
+      "raw_hf": "<|im_start|>system\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}}, \"required\": [\"city\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nWhat is the weather in Tokyo right now?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw_ollama": "<|im_start|>system\n\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {get_weather Get the current weather for a city. {object <nil> <nil> [city] {\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nWhat is the weather in Tokyo right now? /no_think<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+     },
+     "results": {
+      "chat": [
+       {
+        "outcome": "tool_calls",
+        "content": "",
+        "tool_calls": [
+         {
+          "index": 0,
+          "name": "get_weather",
+          "arguments": {
+           "city": "Tokyo"
+          }
+         }
+        ],
+        "prompt_eval_count": 152,
+        "eval_count": 21,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "tool_calls",
+        "content": "",
+        "tool_calls": [
+         {
+          "index": 0,
+          "name": "get_weather",
+          "arguments": {
+           "city": "Tokyo"
+          }
+         }
+        ],
+        "prompt_eval_count": 152,
+        "eval_count": 21,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "tool_calls",
+        "content": "",
+        "tool_calls": [
+         {
+          "index": 0,
+          "name": "get_weather",
+          "arguments": {
+           "city": "Tokyo"
+          }
+         }
+        ],
+        "prompt_eval_count": 152,
+        "eval_count": 21,
+        "done_reason": "stop"
+       }
+      ],
+      "raw_hf": [
+       {
+        "outcome": "tool_call_shape",
+        "response": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}\n</tool_call>",
+        "first_tokens": [
+         "<tool_call>",
+         "\n",
+         "{\"",
+         "name",
+         "\":",
+         " \""
+        ],
+        "post_hoc_literal_tool_call": false,
+        "prompt_tokens_expected": 168,
+        "prompt_eval_count": 168,
+        "eval_count": 21,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "tool_call_shape",
+        "response": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}\n</tool_call>",
+        "first_tokens": [
+         "<tool_call>",
+         "\n",
+         "{\"",
+         "name",
+         "\":",
+         " \""
+        ],
+        "post_hoc_literal_tool_call": false,
+        "prompt_tokens_expected": 168,
+        "prompt_eval_count": 168,
+        "eval_count": 21,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "tool_call_shape",
+        "response": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}\n</tool_call>",
+        "first_tokens": [
+         "<tool_call>",
+         "\n",
+         "{\"",
+         "name",
+         "\":",
+         " \""
+        ],
+        "post_hoc_literal_tool_call": false,
+        "prompt_tokens_expected": 168,
+        "prompt_eval_count": 168,
+        "eval_count": 21,
+        "done_reason": "stop"
+       }
+      ],
+      "raw_ollama": [
+       {
+        "outcome": "tool_call_shape",
+        "response": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}\n</tool_call>",
+        "first_tokens": [
+         "<tool_call>",
+         "\n",
+         "{\"",
+         "name",
+         "\":",
+         " \""
+        ],
+        "post_hoc_literal_tool_call": false,
+        "prompt_tokens_expected": 152,
+        "prompt_eval_count": 152,
+        "eval_count": 21,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "tool_call_shape",
+        "response": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}\n</tool_call>",
+        "first_tokens": [
+         "<tool_call>",
+         "\n",
+         "{\"",
+         "name",
+         "\":",
+         " \""
+        ],
+        "post_hoc_literal_tool_call": false,
+        "prompt_tokens_expected": 152,
+        "prompt_eval_count": 152,
+        "eval_count": 21,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "tool_call_shape",
+        "response": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}\n</tool_call>",
+        "first_tokens": [
+         "<tool_call>",
+         "\n",
+         "{\"",
+         "name",
+         "\":",
+         " \""
+        ],
+        "post_hoc_literal_tool_call": false,
+        "prompt_tokens_expected": 152,
+        "prompt_eval_count": 152,
+        "eval_count": 21,
+        "done_reason": "stop"
+       }
+      ]
+     }
+    },
+    {
+     "id": "london",
+     "prompts": {
+      "raw_hf": "<|im_start|>system\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}}, \"required\": [\"city\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nDo I need an umbrella in London today?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw_ollama": "<|im_start|>system\n\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {get_weather Get the current weather for a city. {object <nil> <nil> [city] {\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nDo I need an umbrella in London today? /no_think<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+     },
+     "results": {
+      "chat": [
+       {
+        "outcome": "no_call",
+        "content": "Based on the current weather in London, it depends on the temperature. If it's raining, you will need an umbrella. However, if it's sunny, you don't need it. Please check the current weather forecast for the most accurate information.",
+        "tool_calls": [],
+        "prompt_eval_count": 152,
+        "eval_count": 51,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "no_call",
+        "content": "Based on the current weather in London, it depends on the temperature. If it's raining, you will need an umbrella. However, if it's sunny, you don't need it. Please check the current weather forecast for the most accurate information.",
+        "tool_calls": [],
+        "prompt_eval_count": 152,
+        "eval_count": 51,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "no_call",
+        "content": "Based on the current weather in London, it depends on the temperature. If it's raining, you will need an umbrella. However, if it's sunny, you don't need it. Please check the current weather forecast for the most accurate information.",
+        "tool_calls": [],
+        "prompt_eval_count": 152,
+        "eval_count": 51,
+        "done_reason": "stop"
+       }
+      ],
+      "raw_hf": [
+       {
+        "outcome": "no_call",
+        "response": "Yes, you should bring an umbrella in London today because it is currently raining.",
+        "first_tokens": [
+         "Yes",
+         ",",
+         " you",
+         " should",
+         " bring",
+         " an"
+        ],
+        "post_hoc_literal_tool_call": false,
+        "prompt_tokens_expected": 168,
+        "prompt_eval_count": 168,
+        "eval_count": 17,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "no_call",
+        "response": "Yes, you should bring an umbrella in London today because it is currently raining.",
+        "first_tokens": [
+         "Yes",
+         ",",
+         " you",
+         " should",
+         " bring",
+         " an"
+        ],
+        "post_hoc_literal_tool_call": false,
+        "prompt_tokens_expected": 168,
+        "prompt_eval_count": 168,
+        "eval_count": 17,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "no_call",
+        "response": "Yes, you should bring an umbrella in London today because it is currently raining.",
+        "first_tokens": [
+         "Yes",
+         ",",
+         " you",
+         " should",
+         " bring",
+         " an"
+        ],
+        "post_hoc_literal_tool_call": false,
+        "prompt_tokens_expected": 168,
+        "prompt_eval_count": 168,
+        "eval_count": 17,
+        "done_reason": "stop"
+       }
+      ],
+      "raw_ollama": [
+       {
+        "outcome": "no_call",
+        "response": "Based on the current weather in London, it depends on the temperature. If it's raining, you will need an umbrella. However, if it's sunny, you don't need it. Please check the current weather forecast for the most accurate information.",
+        "first_tokens": [
+         "Based",
+         " on",
+         " the",
+         " current",
+         " weather",
+         " in"
+        ],
+        "post_hoc_literal_tool_call": false,
+        "prompt_tokens_expected": 152,
+        "prompt_eval_count": 152,
+        "eval_count": 51,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "no_call",
+        "response": "Based on the current weather in London, it depends on the temperature. If it's raining, you will need an umbrella. However, if it's sunny, you don't need it. Please check the current weather forecast for the most accurate information.",
+        "first_tokens": [
+         "Based",
+         " on",
+         " the",
+         " current",
+         " weather",
+         " in"
+        ],
+        "post_hoc_literal_tool_call": false,
+        "prompt_tokens_expected": 152,
+        "prompt_eval_count": 152,
+        "eval_count": 51,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "no_call",
+        "response": "Based on the current weather in London, it depends on the temperature. If it's raining, you will need an umbrella. However, if it's sunny, you don't need it. Please check the current weather forecast for the most accurate information.",
+        "first_tokens": [
+         "Based",
+         " on",
+         " the",
+         " current",
+         " weather",
+         " in"
+        ],
+        "post_hoc_literal_tool_call": false,
+        "prompt_tokens_expected": 152,
+        "prompt_eval_count": 152,
+        "eval_count": 51,
+        "done_reason": "stop"
+       }
+      ]
+     }
+    },
+    {
+     "id": "cairo",
+     "prompts": {
+      "raw_hf": "<|im_start|>system\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}}, \"required\": [\"city\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nHow warm is it in Cairo at the moment?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw_ollama": "<|im_start|>system\n\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {get_weather Get the current weather for a city. {object <nil> <nil> [city] {\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nHow warm is it in Cairo at the moment? /no_think<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+     },
+     "results": {
+      "chat": [
+       {
+        "outcome": "no_call",
+        "content": "The current weather in Cairo is warm and sunny.",
+        "tool_calls": [],
+        "prompt_eval_count": 153,
+        "eval_count": 11,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "no_call",
+        "content": "The current weather in Cairo is warm and sunny.",
+        "tool_calls": [],
+        "prompt_eval_count": 153,
+        "eval_count": 11,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "no_call",
+        "content": "The current weather in Cairo is warm and sunny.",
+        "tool_calls": [],
+        "prompt_eval_count": 153,
+        "eval_count": 11,
+        "done_reason": "stop"
+       }
+      ],
+      "raw_hf": [
+       {
+        "outcome": "no_call",
+        "response": "The current weather in Cairo is warm and sunny.",
+        "first_tokens": [
+         "The",
+         " current",
+         " weather",
+         " in",
+         " Cairo",
+         " is"
+        ],
+        "post_hoc_literal_tool_call": false,
+        "prompt_tokens_expected": 169,
+        "prompt_eval_count": 169,
+        "eval_count": 11,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "no_call",
+        "response": "The current weather in Cairo is warm and sunny.",
+        "first_tokens": [
+         "The",
+         " current",
+         " weather",
+         " in",
+         " Cairo",
+         " is"
+        ],
+        "post_hoc_literal_tool_call": false,
+        "prompt_tokens_expected": 169,
+        "prompt_eval_count": 169,
+        "eval_count": 11,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "no_call",
+        "response": "The current weather in Cairo is warm and sunny.",
+        "first_tokens": [
+         "The",
+         " current",
+         " weather",
+         " in",
+         " Cairo",
+         " is"
+        ],
+        "post_hoc_literal_tool_call": false,
+        "prompt_tokens_expected": 169,
+        "prompt_eval_count": 169,
+        "eval_count": 11,
+        "done_reason": "stop"
+       }
+      ],
+      "raw_ollama": [
+       {
+        "outcome": "no_call",
+        "response": "The current weather in Cairo is warm and sunny.",
+        "first_tokens": [
+         "The",
+         " current",
+         " weather",
+         " in",
+         " Cairo",
+         " is"
+        ],
+        "post_hoc_literal_tool_call": false,
+        "prompt_tokens_expected": 153,
+        "prompt_eval_count": 153,
+        "eval_count": 11,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "no_call",
+        "response": "The current weather in Cairo is warm and sunny.",
+        "first_tokens": [
+         "The",
+         " current",
+         " weather",
+         " in",
+         " Cairo",
+         " is"
+        ],
+        "post_hoc_literal_tool_call": false,
+        "prompt_tokens_expected": 153,
+        "prompt_eval_count": 153,
+        "eval_count": 11,
+        "done_reason": "stop"
+       },
+       {
+        "outcome": "no_call",
+        "response": "The current weather in Cairo is warm and sunny.",
+        "first_tokens": [
+         "The",
+         " current",
+         " weather",
+         " in",
+         " Cairo",
+         " is"
+        ],
+        "post_hoc_literal_tool_call": false,
+        "prompt_tokens_expected": 153,
+        "prompt_eval_count": 153,
+        "eval_count": 11,
+        "done_reason": "stop"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

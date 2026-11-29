@@ -86,6 +86,31 @@ Cells: category of the difference (HF tokens vs Ollama tokens). `match` = byte-i
 6. **ministral-3: not a date.** Ollama's system prompt has an extra line, `You cannot
    transcribe audio files or videos.`, before `You cannot read nor transcribe…`.
 
+### Does the difference change what the model does? (granite3.1-dense:2b)
+
+Three weather questions, temperature 0, seed 42, 3 runs each, Ollama 0.32.9.
+"Raw" means the string is sent to `/api/generate` with `raw: true`.
+
+| question | `/api/chat` | raw, HF template string | raw, Ollama template string |
+|---|---|---|---|
+| Tokyo | `[function call]{…}` as text | `<tool_call>[…]` | `[function call]{…}` |
+| London | `<tool_call>[…]` as text | `<tool_call>[…]` | `<tool_call>[…]` |
+| Cairo | `<tool_call>[…]` as text | `<tool_call>[…]` | `<tool_call>[…]` |
+
+- `/api/chat` returned no `tool_calls` for any of the 3 questions.
+- The HF template does not fix this. Its system text asks for `<|tool_call|>` followed by
+  a JSON list, and no run of any kind produced that. `<tool_call>` here is spelled out in
+  ordinary text tokens, not the special token. The JSON list after it was well formed.
+- For London and Cairo both template strings led to the same kind of output, so this
+  experiment does not show the template difference causing the leak. Only Tokyo's output
+  form changed with the template.
+- Control, `qwen3:0.6b` (think off): Tokyo gave a correct call all three ways; London
+  and Cairo gave no call all three ways.
+- Cairo `/api/chat`: the first of 3 runs ordered the JSON keys differently.
+
+Prompts, outputs and token counts:
+[evidence/tool_call_experiment_20261128.json](evidence/tool_call_experiment_20261128.json).
+
 **Reading the table**
 
 - A substantive difference is not proof of a bug or of broken behavior.
