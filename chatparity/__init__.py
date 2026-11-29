@@ -23,7 +23,8 @@ SCHEMA_RESULT = "ollama-parity.result/0.1"
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPECIAL_TOKENS = ("bos_token", "eos_token", "unk_token", "sep_token", "pad_token", "cls_token", "mask_token")
 GENERIC_TOOL_MARKERS = ("parameters", "properties", "required")
-SUBSTANTIVE = {"tool_schema", "system_wrapper", "text_injected", "bos_eos", "other"}
+SUBSTANTIVE = {"tool_schema", "system_wrapper", "suffix_diff", "content_diff"}  # exit 1 (see SPEC.md)
+STRICT = SUBSTANTIVE | {"whitespace", "bos_eos", "dynamic_content"}  # exit 1 with --strict
 
 
 def sha256(data):
@@ -314,17 +315,47 @@ def _ws(s):
     return re.sub(r"\s+", " ", s).strip()
 
 
+DATE_LINE = re.compile(r"Today(?:'s)? Date: <DATE>\.?\n?")
+
+
+def _strip_edges(s, bos, eos):
+    """Drop BOS at the start and EOS at the end -> (rest, how many of each)."""
+    n_bos = n_eos = 0
+    while bos and s.startswith(bos):
+        s, n_bos = s[len(bos):], n_bos + 1
+    while eos and s.endswith(eos):
+        s, n_eos = s[:-len(eos)], n_eos + 1
+    return s, (n_bos, n_eos)
+
+
 def classify(hf, ol, user_text, tool_markers=(), bos=None, eos=None):
     """Coarse categories for how two rendered prompts differ. Heuristic by design:
-    the raw spans are returned too, so a human makes the final call."""
+    the raw spans are returned too, so a human makes the final call.
+
+    Leading BOS / trailing EOS and dates are taken off first, so what is left is
+    judged on its own. A special token that differs anywhere else is not `bos_eos`."""
     if hf == ol:
         return ["match"], []
-    if _ws(hf) == _ws(ol):
-        return ["whitespace"], []
-    if _ws(DATE.sub("<DATE>", hf)) == _ws(DATE.sub("<DATE>", ol)):
-        return ["dynamic_content"], []
     labels, spans = [], []
-    specials = {t for t in (bos, eos) if t}
+
+    def add(label, a, b):
+        if label not in labels:
+            labels.append(label)
+        if len(spans) < 12:
+            spans.append({"category": label, "hf": a[:200], "ollama": b[:200]})
+
+    (hf, hf_edges), (ol, ol_edges) = _strip_edges(hf, bos, eos), _strip_edges(ol, bos, eos)
+    if hf_edges != ol_edges:
+        add("bos_eos", "%d BOS, %d EOS" % hf_edges, "%d BOS, %d EOS" % ol_edges)
+    hf_dates, ol_dates = DATE.findall(hf), DATE.findall(ol)
+    hf, ol = (DATE_LINE.sub("", DATE.sub("<DATE>", t)) for t in (hf, ol))
+    if hf_dates != ol_dates:
+        add("dynamic_content", ", ".join(hf_dates), ", ".join(ol_dates))
+    if hf == ol:
+        return labels, spans
+    if _ws(hf) == _ws(ol):
+        add("whitespace", "", "")
+        return labels, spans
     hf_user, ol_user = hf.find(user_text), ol.find(user_text)
     for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, hf, ol, autojunk=False).get_opcodes():
         if tag == "equal":
@@ -332,8 +363,6 @@ def classify(hf, ol, user_text, tool_markers=(), bos=None, eos=None):
         a, b = hf[i1:i2], ol[j1:j2]
         if not a.strip() and not b.strip():
             label = "whitespace"
-        elif {a.strip(), b.strip()} - {""} <= specials:
-            label = "bos_eos"
         else:
             ctx = hf[max(0, i1 - 60):i2 + 60] + ol[max(0, j1 - 60):j2 + 60]
             before_user = (hf_user < 0 or i1 < hf_user) and (ol_user < 0 or j1 < ol_user)
@@ -341,17 +370,11 @@ def classify(hf, ol, user_text, tool_markers=(), bos=None, eos=None):
                 label = "tool_schema"
             elif before_user:
                 label = "system_wrapper"
-            elif (not a or not b) and len(a or b) <= 40:
-                label = "text_injected"
+            elif len(hf) - i2 < 16 and len(ol) - j2 < 16:  # ponytail: "at the end" = under 16 shared chars follow
+                label = "suffix_diff"
             else:
-                label = "other"
-        if label not in labels:
-            labels.append(label)
-        if len(spans) < 12:
-            spans.append({"category": label, "hf": a[:200], "ollama": b[:200]})
-    for t in specials:
-        if hf.count(t) != ol.count(t) and "bos_eos" not in labels:
-            labels.append("bos_eos")
+                label = "content_diff"
+        add(label, a, b)
     return labels, spans
 
 
@@ -409,8 +432,8 @@ def compare(hf_render, ollama_render, tokenizer_source, revision=None, token=Non
             "tokenizer_source": source_label(tokenizer_source), "tokenizer_sha256": tok_sha, "cases": out}
 
 
-def substantive(result):
-    return sorted({c for r in result["cases"] for c in r["categories"] if c in SUBSTANTIVE})
+def substantive(result, strict=False):
+    return sorted({c for r in result["cases"] for c in r["categories"] if c in (STRICT if strict else SUBSTANTIVE)})
 
 # ----------------------------------------------------------------------- CLI
 
@@ -439,6 +462,7 @@ def main(argv=None):
     p.add_argument("--tokenizer", help="tokenizer.json, a dir holding it, or a Hub repo id (default: the HF render's repo)")
     p.add_argument("--revision")
     p.add_argument("--out", required=True)
+    p.add_argument("--strict", action="store_true", help="also exit 1 on whitespace, bos_eos, dynamic_content")
     a = ap.parse_args(argv)
 
     if a.cmd == "compare":
@@ -451,7 +475,7 @@ def main(argv=None):
         for r in res["cases"]:
             n = " (%s vs %s tokens)" % (r["hf_tokens"], r["ollama_tokens"]) if "hf_tokens" in r and r["categories"] != ["match"] else ""
             print("%s think=%s: %s%s" % (r["case"], json.dumps(r["flags"]["think"]), "+".join(r["categories"]), n))
-        return 1 if substantive(res) else 0
+        return 1 if substantive(res, a.strict) else 0
     cases = load_cases(json.load(open(a.cases, encoding="utf-8")))
     thinks = a.think or [None]
     if a.cmd == "render-hf":

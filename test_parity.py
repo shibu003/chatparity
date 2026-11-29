@@ -177,7 +177,7 @@ def test_compare(d, hf):
           and res["ollama"].get("digest") == "d" * 64)
     c0 = res["cases"][0]
     check("compare: token counts via tokenizers", (c0.get("hf_tokens"), c0.get("ollama_tokens"), c0.get("first_diff_index")) == (3, 2, 0), c0)
-    check("compare: bos difference classified", c0.get("categories") == ["bos_eos"], c0.get("categories"))
+    check("compare: bos difference classified (the space after <s> stays)", c0.get("categories") == ["bos_eos", "whitespace"], c0.get("categories"))
     check("compare: ollama 'does not support' -> error_unsupported", res["cases"][-1].get("categories") == ["error_unsupported"])
     hf_err = json.loads(json.dumps(hf))
     hf_err["jobs"][-1] = dict(hf_err["jobs"][-1], error="TemplateError: roles must alternate")
@@ -202,12 +202,45 @@ def test_classify():
         (base, base.replace("system\n", "system\n\n\n"), ["whitespace"], True),
         ("Today Date: 26 Nov 2026\n" + base, "Today Date: 01 Jan 2025\n" + base, ["dynamic_content"], True),
         (base, base.replace('{"name": "get_weather"}', "{get_weather map[city:string]}"), ["tool_schema"], True),
-        (base, base.replace(u, u + " /think"), ["text_injected"], True),
+        (base, base.replace(u, u + " /think"), ["content_diff"], True),
+        (base + "<think>\n", base, ["suffix_diff"], True),
         (bos + base, bos + bos + base, ["bos_eos"], True),
+        (bos + base, base, ["bos_eos"], True),
+        (base + "</s>", base, ["bos_eos"], True),
+        # a special token that differs in the middle is not the automatic BOS/EOS
+        ("<|system|>A.<|end|>\n<|user|>\nhi", "<|system|>A.</s><|end|>\n<|user|>\nhi", ["system_wrapper"], False),
+        # a date line on one side only (llama3.2, granite)
+        ("Cutoff: 2023\nToday Date: 28 Nov 2026\n\n" + base, "Cutoff: 2023\n\n" + base, ["dynamic_content"], True),
+        ("Today's Date: November 28, 2026.\nYou are G.\n" + base, "You are G.\n" + base, ["dynamic_content"], True),
+        (bos + "Today Date: 28 Nov 2026\n" + base, base, ["bos_eos", "dynamic_content"], True),
         ("<|user|>\nhi<|end|>\n", "<|system|>\nBe nice.<|end|>\n<|user|>\nhi<|end|>\n", ["system_wrapper"], False),
     ]:
         got, _ = op.classify(hf, ol, u if tools else "hi", ("get_weather",) if tools else (), bos, "</s>")
         check("classify: %s" % want[0], got == want, got)
+
+
+def test_exit_codes(d, hf, tok):
+    """compare exits 1 on substantive differences only; --strict adds whitespace, bos_eos, dynamic_content."""
+    def run(h_text, o_text, *flags):
+        h = json.loads(json.dumps(hf))
+        for j in h["jobs"]:
+            j.update(text=h_text, user_text="hello", tool_markers=[])
+        o = {"schema": op.SCHEMA_RENDER, "cases_sha256": h["cases_sha256"], "ollama": {"tag": "m:1"},
+             "jobs": [dict(j, text=o_text) for j in h["jobs"]]}
+        write(d, "x_hf.json", h)
+        write(d, "x_ol.json", o)
+        return op.main(["compare", os.path.join(d, "x_hf.json"), os.path.join(d, "x_ol.json"), "--tokenizer", tok,
+                        "--out", os.path.join(d, "x_res.json")] + list(flags))
+    for name, h_text, o_text, default, strict in [
+        ("match", "hello world", "hello world", 0, 0),
+        ("whitespace", "hello world", "hello  world", 0, 1),
+        ("bos_eos", "<s>hello world", "hello world", 0, 1),
+        ("dynamic_content", "Today Date: 28 Nov 2026\nhello world", "hello world", 0, 1),
+        ("system_wrapper", "world hello", "hello", 1, 1),
+        ("suffix_diff", "hello<think>", "hello", 1, 1),
+    ]:
+        got = (run(h_text, o_text), run(h_text, o_text, "--strict"))
+        check("exit: %s -> %d, --strict %d" % (name, default, strict), got == (default, strict), got)
 
 
 def test_redirect_drops_token():
@@ -278,6 +311,7 @@ def unit():
         test_render_ollama()
         test_redirect_drops_token()
         tok = test_compare(d, hf)
+        test_exit_codes(d, hf, tok)
         test_dependency_split(d, hf_dir, tok)
         test_cli(d, hf_dir)
         test_entry_point()
@@ -332,13 +366,14 @@ def golden_compare(results, cache):
             case = cases[c["case"]]
             cats, _ = op.classify(c["hf_text"], c["ollama_text"], case["messages"][0]["content"],
                                   op.tool_markers(case["tools"]), meta.get("bos"), meta.get("eos"))
-            g = (got["hf_tokens"], got["ollama_tokens"], got["first_diff_index"], cats)
-            w = (c["hf_tokens"], c["ollama_tokens"], c["first_diff_index"], c["categories"])
+            # the survey's category names predate SPEC.md, so only "is there any difference" is comparable
+            g = (got["hf_tokens"], got["ollama_tokens"], got["first_diff_index"], cats == ["match"])
+            w = (c["hf_tokens"], c["ollama_tokens"], c["first_diff_index"], c["categories"] == ["match"])
             if g != w:
                 n += 1
                 print("     %s think=%s got %s want %s" % (c["case"], c["think"], g, w))
         bad += n
-        print("%-4s %-40s %d/%d token counts + first diff + categories equal" % ("ok" if not n else "FAIL", m["hf"], total - n, total))
+        print("%-4s %-40s %d/%d token counts + first diff + match/differ equal" % ("ok" if not n else "FAIL", m["hf"], total - n, total))
     return 1 if bad else 0
 
 
