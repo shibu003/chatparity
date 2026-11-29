@@ -1,0 +1,252 @@
+"""Re-check four rendering findings of Ollama 0.32.9 on another version, plus a granite raw experiment.
+
+  python evidence/upstream_recheck.py selftest SURVEY.json     # offline: detectors vs the 0.32.9 strings
+  python evidence/upstream_recheck.py hf SNAPSHOT_DIR           # needs transformers; condition B prompts
+  python evidence/upstream_recheck.py render SURVEY.json        # Ollama, _debug_render_only, 1 model at a time
+  python evidence/upstream_recheck.py granite                   # Ollama, real generation
+
+SURVEY.json is the 0.32.9 survey result (parity_results_1128_all.json, not in this repository).
+Never pulls or deletes a model. Local paths are stripped from every saved response.
+
+granite conditions: A = /api/chat with tools; B = HF template string via /api/generate raw;
+C = Ollama's own rendered string via /api/generate raw. A vs C isolates the parser, B vs C the template.
+"""
+import json, os, re, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+import chatparity as op
+
+DATE = "20261128"
+CASES = op.load_cases(json.load(open(os.path.join(op.HERE, "cases.json"), encoding="utf-8")))
+BY_ID = {c["id"]: c for c in CASES}
+TOOLS = BY_ID["tools"]["tools"]
+HF_PROMPTS = os.path.join(HERE, "granite_hf_prompts_%s.json" % DATE)
+QUESTIONS = {"tokyo": "東京の天気を教えて", "osaka": "大阪の現在の気温を調べて", "sapporo": "札幌に傘は必要？天気を確認して"}
+OPTIONS = {"temperature": 0, "seed": 42, "num_predict": 256}
+RUNS = 3
+# model -> (case id, think values), as measured on 0.32.9
+TARGETS = {"granite3.1-dense:2b": ("tools", [None]), "phi4-mini": ("multiturn_tool", [None]),
+           "deepseek-r1:1.5b": ("tools", [False, True]), "llama3.2:1b": ("multiturn_tool", [None])}
+GRANITE_INSTRUCTION = "respond with <|tool_call|>"
+GRANITE_EARLY_CLOSE = "You are Granite, developed by IBM.<|end_of_text|>"
+PHI_CALL = re.compile(r"<\|tool_call\|>(.*?)<\|/tool_call\|>", re.S)
+
+
+def parses(s):
+    try:
+        json.loads(s)
+        return True
+    except ValueError:
+        return False
+
+
+def detect(model, text):
+    """-> (state, excerpt). state: reproduced / not_reproduced / precondition_missing."""
+    if model.startswith("granite"):
+        if "get_weather" not in text:
+            return "precondition_missing", text[:300]
+        hit = GRANITE_INSTRUCTION not in text or GRANITE_EARLY_CLOSE in text
+        return ("reproduced" if hit else "not_reproduced"), text.split("<|start_of_role|>tools")[0]
+    if model.startswith("phi4"):
+        m = PHI_CALL.search(text)
+        if not m:
+            return "precondition_missing", text[-300:]
+        call = m.group(1)
+        if parses(call):
+            return "not_reproduced", m.group(0)
+        one_brace = call.endswith("]") and parses(call[:-1] + "}]")
+        return ("reproduced" if one_brace else "not_reproduced"), m.group(0)
+    if model.startswith("deepseek"):
+        if "What is the weather in Tokyo" not in text:
+            return "precondition_missing", text[:300]
+        return ("not_reproduced" if "get_weather" in text else "reproduced"), text
+    if model.startswith("llama3.2"):
+        if '"temp_c"' not in text.replace("\\", ""):
+            return "precondition_missing", text[-300:]
+        # the assistant history also names get_weather, so look for the definition's description
+        return ("not_reproduced" if "Get the current weather for a city." in text else "reproduced"), text
+    raise ValueError(model)
+
+
+FIXES = {  # smallest edit of a 0.32.9 string that must flip the detector
+    "granite3.1-dense:2b": lambda t: t.replace(
+        GRANITE_EARLY_CLOSE, "You are Granite, developed by IBM. You MUST respond with <|tool_call|>.<|end_of_text|>"),
+    "phi4-mini": lambda t: t.replace("]<|/tool_call|>", "}]<|/tool_call|>"),
+    "deepseek-r1:1.5b": lambda t: "get_weather\n" + t,
+    "llama3.2:1b": lambda t: "Get the current weather for a city.\n" + t,
+}
+
+
+def old_rows(survey_path):
+    """{(model, think): 0.32.9 row} for the four targets, plus per-model metadata."""
+    survey = json.load(open(survey_path, encoding="utf-8"))
+    rows, meta = {}, {}
+    for m in survey["models"]:
+        if m["ollama"] not in TARGETS:
+            continue
+        meta[m["ollama"]] = dict(m["ollama_meta"], version=survey["ollama_version"])
+        for c in m["cases"]:
+            if c["case"] == TARGETS[m["ollama"]][0]:
+                rows[(m["ollama"], c["think"])] = c
+    return rows, meta
+
+
+def selftest(survey_path):
+    rows, _ = old_rows(survey_path)
+    assert len(rows) == 5, sorted(map(str, rows))
+    for (model, think), c in rows.items():
+        state = detect(model, c["ollama_text"])[0]
+        flipped = detect(model, FIXES[model](c["ollama_text"]))[0]
+        print(model, think, "0.32.9:", state, "| after fix:", flipped)
+        assert (state, flipped) == ("reproduced", "not_reproduced"), model
+    ok = '{"name": "get_weather", "arguments": {"city": "x"}}'
+    assert judge("<|tool_call|>[%s]" % ok) == {"prefix": "<|tool_call|>", "valid_call": True}
+    assert judge("<tool_call>[%s]" % ok) == {"prefix": "<tool_call>", "valid_call": True}
+    assert judge("[function call]%s" % ok) == {"prefix": "[function call]", "valid_call": True}
+    assert judge("<|tool_call|>[%s" % ok) == {"prefix": "<|tool_call|>", "valid_call": False}
+    assert judge("It is sunny.") == {"prefix": "none", "valid_call": False}
+    print("selftest ok")
+
+
+def judge(text):
+    """Leading marker and, separately, whether what follows is a valid get_weather call."""
+    text = (text or "").strip()
+    prefix = next((p for p in ("<|tool_call|>", "<tool_call>", "[function call]") if text.startswith(p)), "none")
+    body = text if prefix == "none" else text[len(prefix):].strip()
+    try:
+        calls = json.loads(body)
+    except ValueError:
+        return {"prefix": prefix, "valid_call": False}
+    calls = calls if isinstance(calls, list) else [calls]
+    valid = bool(calls) and all(isinstance(c, dict) and c.get("name") == "get_weather"
+                                and isinstance((c.get("arguments") or {}).get("city"), str) for c in calls)
+    return {"prefix": prefix, "valid_call": valid}
+
+
+def hf(snapshot):
+    import transformers
+    tok = transformers.AutoTokenizer.from_pretrained(snapshot)
+    prompts = {k: tok.apply_chat_template([{"role": "user", "content": q}], tools=TOOLS,
+                                          add_generation_prompt=True, tokenize=False) for k, q in QUESTIONS.items()}
+    save(HF_PROMPTS, {"source": "ibm-granite/granite-3.1-2b-instruct", "revision": os.path.basename(snapshot.rstrip("/")),
+                      "transformers": transformers.__version__, "questions": QUESTIONS, "tools": TOOLS, "prompts": prompts})
+    print(prompts["tokyo"])
+
+
+def save(path, obj):
+    s = json.dumps(obj, ensure_ascii=False, indent=1)
+    assert os.path.expanduser("~") not in s, "local path in output"
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(s + "\n")
+
+
+class Logged(op.Ollama):
+    """Keeps every request and response. /api/show is cut to the fields without local paths."""
+    def __init__(self):
+        super().__init__()
+        self.log = []
+
+    def call(self, path, body=None):
+        r = super().call(path, body)
+        kept = r
+        if path == "/api/show":
+            kept = {k: r.get(k) for k in ("template", "system", "capabilities", "renderer", "parser", "details", "error")}
+        elif path == "/api/tags":
+            kept = {"models": [{k: m.get(k) for k in ("name", "digest")} for m in r.get("models") or []]}
+        elif path == "/api/generate":
+            kept = {k: v for k, v in r.items() if k != "context"}
+        self.log.append({"path": path, "request": body, "response": kept})
+        return r
+
+
+def installed(client):
+    return {m["name"]: m["digest"] for m in client.call("/api/tags").get("models") or []}
+
+
+def render(survey_path):
+    selftest(survey_path)
+    rows, old_meta = old_rows(survey_path)
+    client = Logged()
+    version = client.call("/api/version")["version"]
+    out = {"ollama_version": version, "models": []}
+    md = ["# Ollama %s vs 0.32.9: four rendering findings (_debug_render_only, same inputs)" % version, "",
+          "| model | case | think | digest 0.32.9 -> now | 0.32.9 | now | string identical |", "|---|---|---|---|---|---|---|"]
+    detail = []
+    for tag, (case_id, thinks) in TARGETS.items():
+        have = installed(client)
+        digest = have.get(tag) or have.get(tag + ":latest")
+        rec = {"model": tag, "case": case_id, "digest": digest, "results": []}
+        out["models"].append(rec)
+        if not digest:
+            rec["error"] = "not installed"
+            md.append("| %s | %s | - | %s -> not installed | reproduced | not measured | - |" % (tag, case_id, old_meta[tag]["digest"]))
+            continue
+        start = len(client.log)
+        got = op.render_ollama([BY_ID[case_id]], tag, client, thinks=thinks)
+        rec.update(meta=got["ollama"], exchanges=client.log[start:])
+        for job, think in zip(got["jobs"], thinks):
+            old = rows[(tag, think)]["ollama_text"]
+            if "text" in job:
+                state, excerpt = detect(tag, job["text"])
+            else:
+                state, excerpt = "error", job["error"]
+            _, old_excerpt = detect(tag, old)
+            rec["results"].append({"think": think, "state": state, "excerpt": excerpt, "excerpt_0_32_9": old_excerpt,
+                                   "rendered_template": job.get("text"), "rendered_template_0_32_9": old,
+                                   "identical": job.get("text") == old})
+            md.append("| %s | %s | %s | %s -> %s | reproduced | %s | %s |" % (
+                tag, case_id, think, old_meta[tag]["digest"], digest[:12], state, "yes" if job.get("text") == old else "no"))
+            detail += ["", "## %s think=%s" % (tag, think), "", "0.32.9:", "```", old_excerpt, "```", version + ":", "```", excerpt, "```"]
+        print(tag, [(x["think"], x["state"], x["identical"]) for x in rec["results"]], flush=True)
+    name = os.path.join(HERE, "upstream_recheck_%s_%s" % (version, DATE))
+    save(name + ".json", out)
+    with open(name + ".md", "w", encoding="utf-8") as f:
+        f.write("\n".join(md + detail) + "\n")
+
+
+def granite():
+    tag = "granite3.1-dense:2b"
+    hfp = json.load(open(HF_PROMPTS, encoding="utf-8"))
+    client = Logged()
+    version = client.call("/api/version")["version"]
+    cases = op.load_cases({"schema": op.SCHEMA_CASES, "cases": [
+        {"id": k, "tools": TOOLS, "messages": [{"role": "user", "content": q}]} for k, q in QUESTIONS.items()]})
+    got = op.render_ollama(cases, tag, client)  # also unloads other models
+    own = {j["case"]: j["text"] for j in got["jobs"]}
+    out = {"ollama": got["ollama"], "options": OPTIONS, "runs": RUNS, "questions": QUESTIONS, "tools": TOOLS, "results": []}
+    name = os.path.join(HERE, "upstream_recheck_%s_granite_raw_%s" % (version, DATE))
+    md = ["# granite3.1-dense:2b on Ollama %s, %s, %d runs each" % (version, json.dumps(OPTIONS), RUNS), "",
+          "A = /api/chat with tools; B = HF template string, raw; C = Ollama's rendered string, raw.", "",
+          "| question | cond | distinct outputs | prefix | valid call | parsed tool_calls | output (run 1) |", "|---|---|---|---|---|---|---|"]
+    for qid, question in QUESTIONS.items():
+        for cond in ("A", "B", "C"):
+            runs = []
+            for _ in range(RUNS):
+                if cond == "A":
+                    path, body = "/api/chat", {"model": tag, "messages": [{"role": "user", "content": question}],
+                                               "tools": TOOLS, "stream": False, "options": OPTIONS}
+                else:
+                    path, body = "/api/generate", {"model": tag, "prompt": hfp["prompts"][qid] if cond == "B" else own[qid],
+                                                   "raw": True, "stream": False, "options": OPTIONS}
+                r = client.call(path, body)
+                if r.get("error"):
+                    raise RuntimeError("%s %s: %s" % (qid, cond, r["error"]))
+                text = (r.get("message") or {}).get("content") if cond == "A" else r.get("response")
+                calls = (r.get("message") or {}).get("tool_calls")
+                runs.append(dict(client.log[-1], text=text, tool_calls=calls, **judge(text)))
+            first = runs[0]
+            distinct = len({(x["text"], json.dumps([c["function"]["arguments"] for c in x["tool_calls"] or []])) for x in runs})
+            out["results"].append({"question": qid, "condition": cond, "runs": runs})
+            md.append("| %s | %s | %d | %s | %s | %s | `%s` |" % (
+                qid, cond, distinct, first["prefix"], first["valid_call"],
+                json.dumps([c["function"] for c in first["tool_calls"]], ensure_ascii=False) if first["tool_calls"] else "none",
+                (first["text"] or "")[:200].replace("\n", "\\n").replace("|", "\\|")))
+            print(md[-1], flush=True)
+            save(name + ".json", out)
+    with open(name + ".md", "w", encoding="utf-8") as f:
+        f.write("\n".join(md) + "\n")
+
+
+if __name__ == "__main__":
+    {"selftest": selftest, "hf": hf, "render": render, "granite": granite}[sys.argv[1]](*sys.argv[2:])
