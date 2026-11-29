@@ -166,3 +166,7 @@ python test_ollama_parity.py    # needs jinja2 + tokenizers; no network, no Olla
 ```
 
 Each stage is also run in a subprocess with the other stage's library blocked.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).
