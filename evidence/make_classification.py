@@ -17,7 +17,6 @@ survey = json.load(open(survey_path, encoding="utf-8"))
 cases = {c["id"]: c for c in op.load_cases(json.load(open(os.path.join(op.HERE, "cases.json"), encoding="utf-8")))}
 M = {m["ollama"]: m for m in survey["models"]}
 HFCO = "hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M"
-KEY_ORDER_ONLY = {(HFCO, "tools"), (HFCO, "multiturn_tool")}
 # the HF template never reads the input this case is meant to test
 INVALID = {("phi4-mini", "tools"): "template reads tools only from a system message's `tools` string, not the `tools` argument",
            ("phi4-mini", "multiturn_tool"): "as `tools`, and the template never reads tool_calls",
@@ -37,12 +36,13 @@ for m in survey["models"]:
             real = bool(set(cats) & op.SUBSTANTIVE)
             valid = key not in INVALID
             verdict = ("match" if cats == ["match"] else "baseline_invalid" if not valid
-                       else "not_substantive" if not real or key in KEY_ORDER_ONLY else "substantive")
+                       else "substantive" if real else "not_substantive")
             row.update(verdict=verdict, baseline_valid=valid, tool_categories=cats,
                        hf_tokens=c["hf_tokens"], ollama_tokens=c["ollama_tokens"], spans=spans[:6])
             if not valid:
                 row["why_invalid"] = INVALID[key]
-            if key in KEY_ORDER_ONLY:
+            if m["ollama"] == HFCO and c["case"] != "plain":  # the claim behind json_key_order
+                assert cats == ["json_key_order"], cats
                 h, o = c["hf_text"], c["ollama_text"]
                 assert len(h) == len(o) and sorted(h) == sorted(o), "not a pure reorder"
                 blobs = [re.findall(r"<tools>\n(\{.*\})\n</tools>", t) for t in (h, o)]
@@ -78,7 +78,7 @@ tool_n = sum(r["verdict"] == "substantive" for r in tool_rows.values())
 six = {
     HFCO: {"tokens_hf_ollama": "168/167 (think=false), 164/163 (think=true)", "hypothesis": "BOS layer difference", "holds": False,
            "finding": "No BOS involved (the model has none). Same length and characters; `required` moves before `properties`. Equal JSON.",
-           "headline": "excluded; the tool still labels it tool_schema and exits 1"},
+           "headline": "excluded; the tool labels it json_key_order and exits 0 unless --strict"},
     "gemma3:1b": {"tokens_hf_ollama": "16/15", "hypothesis": "BOS layer difference", "holds": True,
                   "finding": "Only the leading <bos> of the HF render. The runtime adds it: llama-server /tokenize of the Ollama string starts with <bos> (checked 2026-11-26). That check also saw other runtime token differences this comparison cannot see.",
                   "headline": "excluded"},
@@ -101,7 +101,7 @@ six = {
 out = {"schema": "chatparity.classification/0.1", "date": "2026-11-28",
        "source": {"file": os.path.basename(survey_path), "sha256": op.sha256(open(survey_path, "rb").read()),
                   "ollama_version": survey["ollama_version"]},
-       "rule": "A model counts when at least one case has a usable HF baseline and a tool_schema, system_wrapper, suffix_diff or content_diff difference (SPEC.md). One exception by hand: reordered JSON keys with equal objects.",
+       "rule": "A model counts when at least one case has a usable HF baseline and a tool_schema, system_wrapper, suffix_diff or content_diff difference (SPEC.md).",
        "headline": {"models_with_substantive_difference": n, "models": len(M),
                     "tools_case_substantive": tool_n, "tools_case_with_usable_baseline": len(tool_rows)},
        "six": six, "models": models, "rows": rows}

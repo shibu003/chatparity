@@ -83,7 +83,7 @@ class FakeOllama:
 
 # ------------------------------------------------------------------ tests
 
-def test_cases():
+def t_cases():
     cases = op.load_cases(CASES)
     check("cases: tools name resolves to the list", cases[1]["tools"] == TOOLS and cases[0]["tools"] is None)
     with open(os.path.join(op.HERE, "cases.json"), encoding="utf-8") as f:
@@ -101,7 +101,7 @@ def test_cases():
             check("cases: rejects " + why, True)
 
 
-def test_dialect():
+def t_dialect():
     msgs = op.load_cases(CASES)[2]["messages"]
     ol = op.to_ollama_messages(msgs)
     check("dialect: tool message uses tool_name", ol[2].get("tool_name") == "f" and "name" not in ol[2])
@@ -110,7 +110,7 @@ def test_dialect():
     check("dialect: input not mutated", msgs[2].get("name") == "f")
 
 
-def test_render_hf(d):
+def t_render_hf(d):
     write(d, "tokenizer_config.json", {"chat_template": "CONFIG", "bos_token": {"content": "<s>", "special": True},
                                        "eos_token": "</s>"})
     write(d, "chat_template.jinja", TEMPLATE)
@@ -141,7 +141,7 @@ def test_render_hf(d):
     return r
 
 
-def test_render_ollama():
+def t_render_ollama():
     fake = FakeOllama(unsupported=("tools",))
     r = op.render_ollama(op.load_cases(CASES), "m:1", fake, thinks=[True, None])
     o = r["ollama"]
@@ -160,7 +160,7 @@ def test_render_ollama():
     return r
 
 
-def test_compare(d, hf):
+def t_compare(d, hf):
     tok = os.path.join(d, "tokenizer.json")
     write(d, "tokenizer.json", TOKENIZER)
     hf = json.loads(json.dumps(hf))
@@ -194,7 +194,7 @@ def test_compare(d, hf):
     return tok
 
 
-def test_classify():
+def t_classify():
     u, bos = "What is the weather in Tokyo right now?", "<s>"
     base = "<|im_start|>system\n# Tools\n{\"name\": \"get_weather\"}<|im_end|>\n<|im_start|>user\n" + u + "<|im_end|>\n<|im_start|>assistant\n"
     for hf, ol, want, tools in [
@@ -206,7 +206,7 @@ def test_classify():
         (base + "<think>\n", base, ["suffix_diff"], True),
         (bos + base, bos + bos + base, ["bos_eos"], True),
         (bos + base, base, ["bos_eos"], True),
-        (base + "</s>", base, ["bos_eos"], True),
+        (base + "</s>", base, ["suffix_diff"], True),  # only the leading BOS is bos_eos
         # a special token that differs in the middle is not the automatic BOS/EOS
         ("<|system|>A.<|end|>\n<|user|>\nhi", "<|system|>A.</s><|end|>\n<|user|>\nhi", ["system_wrapper"], False),
         # a date line on one side only (llama3.2, granite)
@@ -219,7 +219,7 @@ def test_classify():
         check("classify: %s" % want[0], got == want, got)
 
 
-def test_exit_codes(d, hf, tok):
+def t_exit_codes(d, hf, tok):
     """compare exits 1 on substantive differences only; --strict adds whitespace, bos_eos, dynamic_content."""
     def run(h_text, o_text, *flags):
         h = json.loads(json.dumps(hf))
@@ -236,6 +236,7 @@ def test_exit_codes(d, hf, tok):
         ("whitespace", "hello world", "hello  world", 0, 1),
         ("bos_eos", "<s>hello world", "hello world", 0, 1),
         ("dynamic_content", "Today Date: 28 Nov 2026\nhello world", "hello world", 0, 1),
+        ("json_key_order", 'hello {"a": 1, "b": 2}', 'hello {"b": 2, "a": 1}', 0, 1),
         ("system_wrapper", "world hello", "hello", 1, 1),
         ("suffix_diff", "hello<think>", "hello", 1, 1),
     ]:
@@ -243,7 +244,21 @@ def test_exit_codes(d, hf, tok):
         check("exit: %s -> %d, --strict %d" % (name, default, strict), got == (default, strict), got)
 
 
-def test_redirect_drops_token():
+def t_warning(d, tok, hf):
+    """A non-substantive difference exits 0 but is still announced."""
+    h = json.loads(json.dumps(hf))
+    for j in h["jobs"]:
+        j.update(text="hello  world", user_text="hello", tool_markers=[])
+    write(d, "w_hf.json", h)
+    write(d, "w_ol.json", {"schema": op.SCHEMA_RENDER, "cases_sha256": h["cases_sha256"], "ollama": {"tag": "m:1"},
+                           "jobs": [dict(j, text="hello world") for j in h["jobs"]]})
+    p = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, %r); import chatparity; sys.exit(chatparity.main(sys.argv[1:]))" % HERE,
+                        "compare", os.path.join(d, "w_hf.json"), os.path.join(d, "w_ol.json"), "--tokenizer", tok,
+                        "--out", os.path.join(d, "w_res.json")], capture_output=True, text=True)
+    check("warning: exit 0 and names the category on stderr", p.returncode == 0 and "warning" in p.stderr and "whitespace" in p.stderr, p.stderr[-300:])
+
+
+def t_redirect_drops_token():
     import urllib.request
     h = op.NoAuthAcrossHosts()
     req = lambda: urllib.request.Request("https://huggingface.co/r/resolve/main/tokenizer.json", headers={"Authorization": "Bearer secret"})
@@ -253,7 +268,7 @@ def test_redirect_drops_token():
     check("redirect: token kept on the same host", same.get_header("Authorization") == "Bearer secret")
 
 
-def test_dependency_split(d, hf_dir, tok):
+def t_dependency_split(d, hf_dir, tok):
     """Each stage must run with the other stage's library absent (not just import)."""
     hf_json, ol_json = os.path.join(d, "hf.json"), os.path.join(d, "ol.json")
     code = ("import sys, json; sys.path.insert(0, %r); sys.modules[%r] = None\n"
@@ -276,14 +291,14 @@ def test_dependency_split(d, hf_dir, tok):
     check("split: compare runs with jinja2 blocked", p.returncode == 0 and p.stdout.strip() == "2", (p.stdout + p.stderr)[-300:])
 
 
-def test_cli(d, hf_dir):
+def t_cli(d, hf_dir):
     out = os.path.join(d, "cli_hf.json")
     write(d, "cases.json", CASES)
     rc = op.main(["render-hf", "--hf", hf_dir, "--cases", os.path.join(d, "cases.json"), "--out", out])
     check("cli: render-hf writes a render file", rc == 0 and json.load(open(out)).get("schema") == op.SCHEMA_RENDER)
 
 
-def test_entry_point():
+def t_entry_point():
     """The console script declared in pyproject.toml points at a callable whose --help exits 0."""
     with open(os.path.join(HERE, "pyproject.toml"), encoding="utf-8") as f:
         toml = f.read()  # ponytail: regex, not tomllib (3.11+); the floor is 3.9
@@ -300,21 +315,85 @@ def test_entry_point():
           p.stderr[-300:])
 
 
+# ------------------------------------------- one test per v0.1 spec point
+
+
+def test_json_key_order():
+    a = 'T:{"type": "object", "properties": {"c": 1}, "required": ["c"]}\nuser hi'
+    b = 'T:{"type": "object", "required": ["c"], "properties": {"c": 1}}\nuser hi'
+    got = op.classify(a, b, "hi", ("properties",))[0]
+    assert got == ["json_key_order"], got
+    assert "json_key_order" in op.STRICT and "json_key_order" not in op.SUBSTANTIVE
+    got = op.classify(a, b.replace('{"c": 1}', '{"c": 2}'), "hi", ("properties",))[0]
+    assert "tool_schema" in got and "json_key_order" not in got, got
+    # an escape is not a reordering: the model sees different text
+    got = op.classify('{"c": "\\u6771"} hi', '{"c": "東"} hi', "hi")[0]
+    assert set(got) & op.SUBSTANTIVE, got
+
+
+def test_special_token_outside_leading_bos_is_substantive():
+    s = "<|end_of_text|>"  # granite3.1: bos == eos, and Ollama puts one inside the system turn
+    got = op.classify("You are G. Help.%s\nuser hi" % s, "You are G.%s Help.%s\nuser hi" % (s, s), "hi", (), s, s)[0]
+    assert got == ["system_wrapper"], got
+    got = op.classify("user hi" + s, "user hi", "hi", (), s, s)[0]
+    assert set(got) & op.SUBSTANTIVE and "bos_eos" not in got, got
+    got = op.classify(s + "user hi", "user hi", "hi", (), s, s)[0]
+    assert got == ["bos_eos"], got
+
+
+def test_diff_spans_are_whole_tokens():
+    spans = op.classify("Use the weather tool now\nuser hi", "Use the whether tool now\nuser hi", "hi")[1]
+    assert [(x["hf"], x["ollama"]) for x in spans] == [("weather", "whether")], spans
+    spans = op.classify("A big red box\nuser hi", "A small blue box\nuser hi", "hi")[1]
+    assert [(x["hf"], x["ollama"]) for x in spans] == [("big red", "small blue")], spans
+
+
+def test_no_cache():
+    """v0.1 has no cache: the same request after the model changed renders the new text."""
+    class Changing(FakeOllama):
+        n = 0
+
+        def call(self, path, body=None):
+            if path == "/api/chat":
+                self.n += 1
+                return {"_debug_info": {"rendered_template": "render %d" % self.n}}
+            return super().call(path, body)
+
+    client, cases = Changing(), op.load_cases(CASES)[:1]
+    first = op.render_ollama(cases, "m:1", client)["jobs"][0]["text"]
+    second = op.render_ollama(cases, "m:1", client)["jobs"][0]["text"]
+    assert (first, second) == ("render 1", "render 2")
+
+
+def test_unit():
+    """The older checks, which print one line each."""
+    del fails[:]
+    assert unit() == 0, fails
+
+
 def unit():
     with tempfile.TemporaryDirectory() as d:
-        test_cases()
-        test_dialect()
-        test_classify()
+        t_cases()
+        t_dialect()
+        t_classify()
         hf_dir = os.path.join(d, "hf")
         os.mkdir(hf_dir)
-        hf = test_render_hf(hf_dir)
-        test_render_ollama()
-        test_redirect_drops_token()
-        tok = test_compare(d, hf)
-        test_exit_codes(d, hf, tok)
-        test_dependency_split(d, hf_dir, tok)
-        test_cli(d, hf_dir)
-        test_entry_point()
+        hf = t_render_hf(hf_dir)
+        t_render_ollama()
+        t_redirect_drops_token()
+        tok = t_compare(d, hf)
+        t_exit_codes(d, hf, tok)
+        t_warning(d, tok, hf)
+        t_dependency_split(d, hf_dir, tok)
+        t_cli(d, hf_dir)
+        t_entry_point()
+    for f in (test_json_key_order, test_special_token_outside_leading_bos_is_substantive,
+              test_diff_spans_are_whole_tokens, test_no_cache):
+        try:
+            f()
+            check(f.__name__, True)
+        except AssertionError as e:
+            check(f.__name__, False, e)
     print("FAILED %d" % len(fails) if fails else "ALL OK")
     return 1 if fails else 0
 

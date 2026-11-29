@@ -6,7 +6,7 @@
   "sha256": "a4e0b4c9a67b462d4b5efd358c1a518a30a3bf405df3ef958424cb12f77290aa",
   "ollama_version": "0.32.9"
  },
- "rule": "A model counts when at least one case has a usable HF baseline and a tool_schema, system_wrapper, suffix_diff or content_diff difference (SPEC.md). One exception by hand: reordered JSON keys with equal objects.",
+ "rule": "A model counts when at least one case has a usable HF baseline and a tool_schema, system_wrapper, suffix_diff or content_diff difference (SPEC.md).",
  "headline": {
   "models_with_substantive_difference": 6,
   "models": 10,
@@ -19,7 +19,7 @@
    "hypothesis": "BOS layer difference",
    "holds": false,
    "finding": "No BOS involved (the model has none). Same length and characters; `required` moves before `properties`. Equal JSON.",
-   "headline": "excluded; the tool still labels it tool_schema and exits 1"
+   "headline": "excluded; the tool labels it json_key_order and exits 0 unless --strict"
   },
   "gemma3:1b": {
    "tokens_hf_ollama": "16/15",
@@ -147,23 +147,13 @@
    "spans": [
     {
      "category": "whitespace",
-     "hf": "",
-     "ollama": "\n\n"
+     "hf": "\n",
+     "ollama": "\n\n\n"
     },
     {
      "category": "tool_schema",
-     "hf": "\"name\": \"",
-     "ollama": ""
-    },
-    {
-     "category": "tool_schema",
-     "hf": "\",",
-     "ollama": ""
-    },
-    {
-     "category": "tool_schema",
-     "hf": "\"description\": \"",
-     "ollama": ""
+     "hf": "\"name\": \"get_weather\", \"description\": \"",
+     "ollama": "get_weather "
     },
     {
      "category": "tool_schema",
@@ -172,7 +162,17 @@
     },
     {
      "category": "tool_schema",
-     "hf": "\"type\": \"",
+     "hf": "\"type\": \"object\", \"properties\":",
+     "ollama": "object <nil> <nil> [city]"
+    },
+    {
+     "category": "whitespace",
+     "hf": " ",
+     "ollama": ""
+    },
+    {
+     "category": "whitespace",
+     "hf": " ",
      "ollama": ""
     }
    ]
@@ -193,23 +193,13 @@
    "spans": [
     {
      "category": "whitespace",
-     "hf": "",
-     "ollama": "\n\n"
+     "hf": "\n",
+     "ollama": "\n\n\n"
     },
     {
      "category": "tool_schema",
-     "hf": "\"name\": \"",
-     "ollama": ""
-    },
-    {
-     "category": "tool_schema",
-     "hf": "\",",
-     "ollama": ""
-    },
-    {
-     "category": "tool_schema",
-     "hf": "\"description\": \"",
-     "ollama": ""
+     "hf": "\"name\": \"get_weather\", \"description\": \"",
+     "ollama": "get_weather "
     },
     {
      "category": "tool_schema",
@@ -218,7 +208,17 @@
     },
     {
      "category": "tool_schema",
-     "hf": "\"type\": \"",
+     "hf": "\"type\": \"object\", \"properties\":",
+     "ollama": "object <nil> <nil> [city]"
+    },
+    {
+     "category": "whitespace",
+     "hf": " ",
+     "ollama": ""
+    },
+    {
+     "category": "whitespace",
+     "hf": " ",
      "ollama": ""
     }
    ]
@@ -240,22 +240,17 @@
     {
      "category": "whitespace",
      "hf": "",
-     "ollama": "\n\n"
-    },
-    {
-     "category": "tool_schema",
-     "hf": "\"name\": \"",
      "ollama": ""
     },
     {
-     "category": "tool_schema",
-     "hf": "\",",
-     "ollama": ""
+     "category": "whitespace",
+     "hf": "\n",
+     "ollama": "\n\n\n"
     },
     {
      "category": "tool_schema",
-     "hf": "\"description\": \"",
-     "ollama": ""
+     "hf": "\"name\": \"get_weather\", \"description\": \"",
+     "ollama": "get_weather "
     },
     {
      "category": "tool_schema",
@@ -264,7 +259,12 @@
     },
     {
      "category": "tool_schema",
-     "hf": "\"type\": \"",
+     "hf": "\"type\": \"object\", \"properties\":",
+     "ollama": "object <nil> <nil> [city]"
+    },
+    {
+     "category": "whitespace",
+     "hf": " ",
      "ollama": ""
     }
    ]
@@ -286,22 +286,17 @@
     {
      "category": "whitespace",
      "hf": "",
-     "ollama": "\n\n"
-    },
-    {
-     "category": "tool_schema",
-     "hf": "\"name\": \"",
      "ollama": ""
     },
     {
-     "category": "tool_schema",
-     "hf": "\",",
-     "ollama": ""
+     "category": "whitespace",
+     "hf": "\n",
+     "ollama": "\n\n\n"
     },
     {
      "category": "tool_schema",
-     "hf": "\"description\": \"",
-     "ollama": ""
+     "hf": "\"name\": \"get_weather\", \"description\": \"",
+     "ollama": "get_weather "
     },
     {
      "category": "tool_schema",
@@ -310,7 +305,12 @@
     },
     {
      "category": "tool_schema",
-     "hf": "\"type\": \"",
+     "hf": "\"type\": \"object\", \"properties\":",
+     "ollama": "object <nil> <nil> [city]"
+    },
+    {
+     "category": "whitespace",
+     "hf": " ",
      "ollama": ""
     }
    ]
@@ -343,18 +343,8 @@
    "spans": [
     {
      "category": "tool_schema",
-     "hf": "\"name\": \"",
-     "ollama": ""
-    },
-    {
-     "category": "tool_schema",
-     "hf": "\",",
-     "ollama": ""
-    },
-    {
-     "category": "tool_schema",
-     "hf": "\"description\": \"",
-     "ollama": ""
+     "hf": "\"name\": \"get_weather\", \"description\": \"",
+     "ollama": "get_weather "
     },
     {
      "category": "tool_schema",
@@ -363,12 +353,22 @@
     },
     {
      "category": "tool_schema",
-     "hf": "\"type\": \"",
+     "hf": "\"type\": \"object\", \"properties\":",
+     "ollama": "object <nil> <nil> [city]"
+    },
+    {
+     "category": "whitespace",
+     "hf": " ",
      "ollama": ""
     },
     {
-     "category": "tool_schema",
-     "hf": "\",",
+     "category": "whitespace",
+     "hf": " ",
+     "ollama": ""
+    },
+    {
+     "category": "whitespace",
+     "hf": " ",
      "ollama": ""
     }
    ]
@@ -380,26 +380,21 @@
    "verdict": "substantive",
    "baseline_valid": true,
    "tool_categories": [
-    "tool_schema",
-    "whitespace"
+    "whitespace",
+    "tool_schema"
    ],
    "hf_tokens": 233,
    "ollama_tokens": 212,
    "spans": [
     {
-     "category": "tool_schema",
-     "hf": "\"name\": \"",
+     "category": "whitespace",
+     "hf": "",
      "ollama": ""
     },
     {
      "category": "tool_schema",
-     "hf": "\",",
-     "ollama": ""
-    },
-    {
-     "category": "tool_schema",
-     "hf": "\"description\": \"",
-     "ollama": ""
+     "hf": "\"name\": \"get_weather\", \"description\": \"",
+     "ollama": "get_weather "
     },
     {
      "category": "tool_schema",
@@ -408,12 +403,17 @@
     },
     {
      "category": "tool_schema",
-     "hf": "\"type\": \"",
+     "hf": "\"type\": \"object\", \"properties\":",
+     "ollama": "object <nil> <nil> [city]"
+    },
+    {
+     "category": "whitespace",
+     "hf": " ",
      "ollama": ""
     },
     {
-     "category": "tool_schema",
-     "hf": "\",",
+     "category": "whitespace",
+     "hf": " ",
      "ollama": ""
     }
    ]
@@ -433,8 +433,8 @@
    "spans": [
     {
      "category": "bos_eos",
-     "hf": "1 BOS, 0 EOS",
-     "ollama": "0 BOS, 0 EOS"
+     "hf": "1 BOS",
+     "ollama": "0 BOS"
     },
     {
      "category": "dynamic_content",
@@ -452,21 +452,26 @@
    "tool_categories": [
     "bos_eos",
     "dynamic_content",
+    "json_key_order",
     "system_wrapper",
-    "whitespace",
-    "tool_schema"
+    "whitespace"
    ],
    "hf_tokens": 191,
    "ollama_tokens": 163,
    "spans": [
     {
      "category": "bos_eos",
-     "hf": "1 BOS, 0 EOS",
-     "ollama": "0 BOS, 0 EOS"
+     "hf": "1 BOS",
+     "ollama": "0 BOS"
     },
     {
      "category": "dynamic_content",
      "hf": "28 Nov 2026",
+     "ollama": ""
+    },
+    {
+     "category": "json_key_order",
+     "hf": "",
      "ollama": ""
     },
     {
@@ -483,11 +488,6 @@
      "category": "whitespace",
      "hf": "",
      "ollama": " "
-    },
-    {
-     "category": "whitespace",
-     "hf": "\n    ",
-     "ollama": ""
     }
    ]
   },
@@ -500,9 +500,9 @@
    "tool_categories": [
     "bos_eos",
     "dynamic_content",
+    "whitespace",
     "system_wrapper",
     "tool_schema",
-    "whitespace",
     "content_diff"
    ],
    "hf_tokens": 235,
@@ -510,12 +510,17 @@
    "spans": [
     {
      "category": "bos_eos",
-     "hf": "1 BOS, 0 EOS",
-     "ollama": "0 BOS, 0 EOS"
+     "hf": "1 BOS",
+     "ollama": "0 BOS"
     },
     {
      "category": "dynamic_content",
      "hf": "28 Nov 2026",
+     "ollama": ""
+    },
+    {
+     "category": "whitespace",
+     "hf": "",
      "ollama": ""
     },
     {
@@ -531,11 +536,6 @@
     {
      "category": "tool_schema",
      "hf": "\n\nGiven the following functions, please respond with a JSON for a function call with its proper arguments that best answers the given prompt.\n\nRespond in the format {\"name\": function name, \"parameters",
-     "ollama": ""
-    },
-    {
-     "category": "whitespace",
-     "hf": " ",
      "ollama": ""
     }
    ]
@@ -554,8 +554,8 @@
    "spans": [
     {
      "category": "bos_eos",
-     "hf": "1 BOS, 0 EOS",
-     "ollama": "0 BOS, 0 EOS"
+     "hf": "1 BOS",
+     "ollama": "0 BOS"
     }
    ]
   },
@@ -645,8 +645,8 @@
    "baseline_valid": true,
    "tool_categories": [
     "dynamic_content",
-    "tool_schema",
-    "whitespace"
+    "json_key_order",
+    "tool_schema"
    ],
    "hf_tokens": 230,
    "ollama_tokens": 102,
@@ -657,28 +657,13 @@
      "ollama": ""
     },
     {
+     "category": "json_key_order",
+     "hf": "",
+     "ollama": ""
+    },
+    {
      "category": "tool_schema",
-     "hf": " You are a helpful AI assistant with access to the following tools. When a tool is required to answer the user's query, respond with <|tool_call|> followed by a JSON list of tools used. If a tool does",
-     "ollama": ""
-    },
-    {
-     "category": "whitespace",
-     "hf": "    ",
-     "ollama": ""
-    },
-    {
-     "category": "whitespace",
-     "hf": "\n        ",
-     "ollama": ""
-    },
-    {
-     "category": "whitespace",
-     "hf": " ",
-     "ollama": ""
-    },
-    {
-     "category": "whitespace",
-     "hf": "\n        ",
+     "hf": ". You are a helpful AI assistant with access to the following tools. When a tool is required to answer the user's query, respond with <|tool_call|> followed by a JSON list of tools used. If a tool doe",
      "ollama": ""
     }
    ]
@@ -691,8 +676,8 @@
    "baseline_valid": true,
    "tool_categories": [
     "dynamic_content",
+    "json_key_order",
     "tool_schema",
-    "whitespace",
     "content_diff"
    ],
    "hf_tokens": 256,
@@ -704,29 +689,24 @@
      "ollama": ""
     },
     {
+     "category": "json_key_order",
+     "hf": "",
+     "ollama": ""
+    },
+    {
      "category": "tool_schema",
-     "hf": " You are a helpful AI assistant with access to the following tools. When a tool is required to answer the user's query, respond with <|tool_call|> followed by a JSON list of tools used. If a tool does",
+     "hf": ". You are a helpful AI assistant with access to the following tools. When a tool is required to answer the user's query, respond with <|tool_call|> followed by a JSON list of tools used. If a tool doe",
      "ollama": ""
     },
     {
-     "category": "whitespace",
-     "hf": "    ",
-     "ollama": ""
+     "category": "tool_schema",
+     "hf": "",
+     "ollama": "<|tool_call|>{\"name\": \"get_weather\", \"arguments\": {\"city\":\"Tokyo\"}}"
     },
     {
-     "category": "whitespace",
-     "hf": "\n        ",
-     "ollama": ""
-    },
-    {
-     "category": "whitespace",
-     "hf": " ",
-     "ollama": ""
-    },
-    {
-     "category": "whitespace",
-     "hf": "\n        ",
-     "ollama": ""
+     "category": "content_diff",
+     "hf": "tool",
+     "ollama": "tool_response"
     }
    ]
   },
@@ -746,8 +726,8 @@
    "spans": [
     {
      "category": "bos_eos",
-     "hf": "1 BOS, 0 EOS",
-     "ollama": "0 BOS, 0 EOS"
+     "hf": "1 BOS",
+     "ollama": "0 BOS"
     },
     {
      "category": "system_wrapper",
@@ -769,17 +749,22 @@
    "baseline_valid": true,
    "tool_categories": [
     "bos_eos",
+    "json_key_order",
     "system_wrapper",
-    "whitespace",
-    "tool_schema"
+    "whitespace"
    ],
    "hf_tokens": 621,
    "ollama_tokens": 615,
    "spans": [
     {
      "category": "bos_eos",
-     "hf": "1 BOS, 0 EOS",
-     "ollama": "0 BOS, 0 EOS"
+     "hf": "1 BOS",
+     "ollama": "0 BOS"
+    },
+    {
+     "category": "json_key_order",
+     "hf": "",
+     "ollama": ""
     },
     {
      "category": "system_wrapper",
@@ -788,23 +773,8 @@
     },
     {
      "category": "whitespace",
-     "hf": " ",
-     "ollama": ""
-    },
-    {
-     "category": "whitespace",
-     "hf": " ",
-     "ollama": ""
-    },
-    {
-     "category": "whitespace",
-     "hf": " ",
-     "ollama": ""
-    },
-    {
-     "category": "whitespace",
-     "hf": " ",
-     "ollama": ""
+     "hf": "",
+     "ollama": "\n"
     }
    ]
   },
@@ -816,17 +786,27 @@
    "baseline_valid": true,
    "tool_categories": [
     "bos_eos",
-    "system_wrapper",
+    "json_key_order",
     "whitespace",
-    "tool_schema"
+    "system_wrapper"
    ],
    "hf_tokens": 650,
    "ollama_tokens": 643,
    "spans": [
     {
      "category": "bos_eos",
-     "hf": "1 BOS, 0 EOS",
-     "ollama": "0 BOS, 0 EOS"
+     "hf": "1 BOS",
+     "ollama": "0 BOS"
+    },
+    {
+     "category": "json_key_order",
+     "hf": "",
+     "ollama": ""
+    },
+    {
+     "category": "whitespace",
+     "hf": "",
+     "ollama": ""
     },
     {
      "category": "system_wrapper",
@@ -835,23 +815,8 @@
     },
     {
      "category": "whitespace",
-     "hf": " ",
-     "ollama": ""
-    },
-    {
-     "category": "whitespace",
-     "hf": " ",
-     "ollama": ""
-    },
-    {
-     "category": "whitespace",
-     "hf": " ",
-     "ollama": ""
-    },
-    {
-     "category": "whitespace",
-     "hf": " ",
-     "ollama": ""
+     "hf": "",
+     "ollama": "\n"
     }
    ]
   },
@@ -908,7 +873,7 @@
     {
      "category": "tool_schema",
      "hf": "",
-     "ollama": "|><|tool_call|>[{\"name\":\"get_weather\",\"arguments\":{\"city\":\"Tokyo\"}]<|/tool_call"
+     "ollama": "<|tool_call|>[{\"name\":\"get_weather\",\"arguments\":{\"city\":\"Tokyo\"}]<|/tool_call|>"
     }
    ],
    "why_invalid": "as `tools`, and the template never reads tool_calls"
@@ -928,8 +893,8 @@
    "spans": [
     {
      "category": "bos_eos",
-     "hf": "1 BOS, 0 EOS",
-     "ollama": "0 BOS, 0 EOS"
+     "hf": "1 BOS",
+     "ollama": "0 BOS"
     },
     {
      "category": "suffix_diff",
@@ -953,8 +918,8 @@
    "spans": [
     {
      "category": "bos_eos",
-     "hf": "1 BOS, 0 EOS",
-     "ollama": "0 BOS, 0 EOS"
+     "hf": "1 BOS",
+     "ollama": "0 BOS"
     },
     {
      "category": "suffix_diff",
@@ -978,8 +943,8 @@
    "spans": [
     {
      "category": "bos_eos",
-     "hf": "1 BOS, 0 EOS",
-     "ollama": "0 BOS, 0 EOS"
+     "hf": "1 BOS",
+     "ollama": "0 BOS"
     },
     {
      "category": "suffix_diff",
@@ -1004,8 +969,8 @@
    "spans": [
     {
      "category": "bos_eos",
-     "hf": "1 BOS, 0 EOS",
-     "ollama": "0 BOS, 0 EOS"
+     "hf": "1 BOS",
+     "ollama": "0 BOS"
     },
     {
      "category": "suffix_diff",
@@ -1029,8 +994,8 @@
    "spans": [
     {
      "category": "bos_eos",
-     "hf": "1 BOS, 0 EOS",
-     "ollama": "0 BOS, 0 EOS"
+     "hf": "1 BOS",
+     "ollama": "0 BOS"
     }
    ]
   },
@@ -1048,8 +1013,8 @@
    "spans": [
     {
      "category": "bos_eos",
-     "hf": "1 BOS, 0 EOS",
-     "ollama": "0 BOS, 0 EOS"
+     "hf": "1 BOS",
+     "ollama": "0 BOS"
     }
    ]
   },
@@ -1086,19 +1051,14 @@
    "verdict": "not_substantive",
    "baseline_valid": true,
    "tool_categories": [
-    "tool_schema"
+    "json_key_order"
    ],
    "hf_tokens": 168,
    "ollama_tokens": 167,
    "spans": [
     {
-     "category": "tool_schema",
+     "category": "json_key_order",
      "hf": "",
-     "ollama": "required\": [\"city\"], \""
-    },
-    {
-     "category": "tool_schema",
-     "hf": ", \"required\": [\"city\"]",
      "ollama": ""
     }
    ],
@@ -1111,19 +1071,14 @@
    "verdict": "not_substantive",
    "baseline_valid": true,
    "tool_categories": [
-    "tool_schema"
+    "json_key_order"
    ],
    "hf_tokens": 164,
    "ollama_tokens": 163,
    "spans": [
     {
-     "category": "tool_schema",
+     "category": "json_key_order",
      "hf": "",
-     "ollama": "required\": [\"city\"], \""
-    },
-    {
-     "category": "tool_schema",
-     "hf": ", \"required\": [\"city\"]",
      "ollama": ""
     }
    ],
@@ -1136,19 +1091,14 @@
    "verdict": "not_substantive",
    "baseline_valid": true,
    "tool_categories": [
-    "tool_schema"
+    "json_key_order"
    ],
    "hf_tokens": 216,
    "ollama_tokens": 215,
    "spans": [
     {
-     "category": "tool_schema",
+     "category": "json_key_order",
      "hf": "",
-     "ollama": "required\": [\"city\"], \""
-    },
-    {
-     "category": "tool_schema",
-     "hf": ", \"required\": [\"city\"]",
      "ollama": ""
     }
    ],
@@ -1161,19 +1111,14 @@
    "verdict": "not_substantive",
    "baseline_valid": true,
    "tool_categories": [
-    "tool_schema"
+    "json_key_order"
    ],
    "hf_tokens": 212,
    "ollama_tokens": 211,
    "spans": [
     {
-     "category": "tool_schema",
+     "category": "json_key_order",
      "hf": "",
-     "ollama": "required\": [\"city\"], \""
-    },
-    {
-     "category": "tool_schema",
-     "hf": ", \"required\": [\"city\"]",
      "ollama": ""
     }
    ],

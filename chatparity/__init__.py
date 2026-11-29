@@ -14,7 +14,7 @@ visible here. Categories are heuristics; no cause is asserted and no fix is prop
   chatparity render-ollama --model qwen3:0.6b --think false --think true --out ol.json
   chatparity compare hf.json ol.json --out result.json
 """
-import argparse, difflib, hashlib, json, os, re, sys, urllib.error, urllib.parse, urllib.request
+import argparse, difflib, hashlib, itertools, json, os, re, sys, urllib.error, urllib.parse, urllib.request
 
 VERSION = "0.1.0"
 SCHEMA_CASES = "ollama-parity.cases/0.1"
@@ -24,7 +24,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SPECIAL_TOKENS = ("bos_token", "eos_token", "unk_token", "sep_token", "pad_token", "cls_token", "mask_token")
 GENERIC_TOOL_MARKERS = ("parameters", "properties", "required")
 SUBSTANTIVE = {"tool_schema", "system_wrapper", "suffix_diff", "content_diff"}  # exit 1 (see SPEC.md)
-STRICT = SUBSTANTIVE | {"whitespace", "bos_eos", "dynamic_content"}  # exit 1 with --strict
+WARNINGS = {"json_key_order", "whitespace", "bos_eos", "dynamic_content"}  # reported; exit 1 only with --strict
+STRICT = SUBSTANTIVE | WARNINGS
 
 
 def sha256(data):
@@ -318,22 +319,74 @@ def _ws(s):
 DATE_LINE = re.compile(r"Today(?:'s)? Date: <DATE>\.?\n?")
 
 
-def _strip_edges(s, bos, eos):
-    """Drop BOS at the start and EOS at the end -> (rest, how many of each)."""
-    n_bos = n_eos = 0
+TOKEN = re.compile(r"<[^<>\n]{1,60}>|\w+|\s+|.", re.S)  # a <...> marker (special tokens too) is one unit
+
+
+def _strip_bos(s, bos):
+    """Drop BOS at the very start -> (rest, how many)."""
+    n = 0
     while bos and s.startswith(bos):
-        s, n_bos = s[len(bos):], n_bos + 1
-    while eos and s.endswith(eos):
-        s, n_eos = s[:-len(eos)], n_eos + 1
-    return s, (n_bos, n_eos)
+        s, n = s[len(bos):], n + 1
+    return s, n
+
+
+def _json_values(s):
+    """Top-level JSON objects and arrays embedded in `s` -> [(start, end, value)]."""
+    dec, out, i = json.JSONDecoder(), [], 0
+    for m in re.finditer(r"[{\[]", s):
+        if m.start() >= i:
+            try:
+                value, i = dec.raw_decode(s, m.start())
+            except ValueError:
+                continue
+            out.append((m.start(), i, value))
+    return out
+
+
+def _align_json(hf, ol):
+    """Where both sides hold an equal JSON value written differently, give `ol` the HF spelling
+    -> (new ol, categories). Equal means: same value and same non-space characters, so an
+    escape such as \\u6771 for a letter is not treated as equal."""
+    chars = lambda t: sorted("".join(t.split()))
+    pool, edits, cats = [(hf[i:j], v) for i, j, v in _json_values(hf)], [], []
+    for i, j, v in _json_values(ol):
+        text = ol[i:j]
+        k = next((k for k, (t, w) in enumerate(pool) if w == v and chars(t) == chars(text)), None)
+        if k is None:
+            continue
+        other, w = pool.pop(k)
+        if other != text:
+            edits.append((i, j, other))
+            cat = "json_key_order" if json.dumps(w) != json.dumps(v) else "whitespace"
+            if cat not in cats:
+                cats.append(cat)
+    for i, j, other in reversed(edits):
+        ol = ol[:i] + other + ol[j:]
+    return ol, cats
+
+
+def _changes(hf, ol):
+    """Differing (i1, i2, j1, j2) character ranges, cut on token boundaries."""
+    a, b = TOKEN.findall(hf), TOKEN.findall(ol)
+    at = lambda toks: [0] + list(itertools.accumulate(map(len, toks)))
+    pa, pb, out = at(a), at(b), []
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if tag == "equal":
+            continue
+        r = [pa[i1], pa[i2], pb[j1], pb[j2]]
+        if out and not hf[out[-1][1]:r[0]].strip(" "):  # only spaces in between: one change, not two
+            out[-1][1], out[-1][3] = r[1], r[3]
+        else:
+            out.append(r)
+    return out
 
 
 def classify(hf, ol, user_text, tool_markers=(), bos=None, eos=None):
     """Coarse categories for how two rendered prompts differ. Heuristic by design:
     the raw spans are returned too, so a human makes the final call.
 
-    Leading BOS / trailing EOS and dates are taken off first, so what is left is
-    judged on its own. A special token that differs anywhere else is not `bos_eos`."""
+    A leading BOS, dates and JSON spelling are taken out first, so what is left is
+    judged on its own. A special token that differs anywhere else is substantive."""
     if hf == ol:
         return ["match"], []
     labels, spans = [], []
@@ -344,22 +397,23 @@ def classify(hf, ol, user_text, tool_markers=(), bos=None, eos=None):
         if len(spans) < 12:
             spans.append({"category": label, "hf": a[:200], "ollama": b[:200]})
 
-    (hf, hf_edges), (ol, ol_edges) = _strip_edges(hf, bos, eos), _strip_edges(ol, bos, eos)
-    if hf_edges != ol_edges:
-        add("bos_eos", "%d BOS, %d EOS" % hf_edges, "%d BOS, %d EOS" % ol_edges)
+    (hf, hf_bos), (ol, ol_bos) = _strip_bos(hf, bos), _strip_bos(ol, bos)
+    if hf_bos != ol_bos:
+        add("bos_eos", "%d BOS" % hf_bos, "%d BOS" % ol_bos)
     hf_dates, ol_dates = DATE.findall(hf), DATE.findall(ol)
     hf, ol = (DATE_LINE.sub("", DATE.sub("<DATE>", t)) for t in (hf, ol))
     if hf_dates != ol_dates:
         add("dynamic_content", ", ".join(hf_dates), ", ".join(ol_dates))
+    ol, json_cats = _align_json(hf, ol)
+    for cat in json_cats:
+        add(cat, "", "")
     if hf == ol:
         return labels, spans
     if _ws(hf) == _ws(ol):
         add("whitespace", "", "")
         return labels, spans
     hf_user, ol_user = hf.find(user_text), ol.find(user_text)
-    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, hf, ol, autojunk=False).get_opcodes():
-        if tag == "equal":
-            continue
+    for i1, i2, j1, j2 in _changes(hf, ol):
         a, b = hf[i1:i2], ol[j1:j2]
         if not a.strip() and not b.strip():
             label = "whitespace"
@@ -462,7 +516,7 @@ def main(argv=None):
     p.add_argument("--tokenizer", help="tokenizer.json, a dir holding it, or a Hub repo id (default: the HF render's repo)")
     p.add_argument("--revision")
     p.add_argument("--out", required=True)
-    p.add_argument("--strict", action="store_true", help="also exit 1 on whitespace, bos_eos, dynamic_content")
+    p.add_argument("--strict", action="store_true", help="also exit 1 on json_key_order, whitespace, bos_eos, dynamic_content")
     a = ap.parse_args(argv)
 
     if a.cmd == "compare":
@@ -475,6 +529,9 @@ def main(argv=None):
         for r in res["cases"]:
             n = " (%s vs %s tokens)" % (r["hf_tokens"], r["ollama_tokens"]) if "hf_tokens" in r and r["categories"] != ["match"] else ""
             print("%s think=%s: %s%s" % (r["case"], json.dumps(r["flags"]["think"]), "+".join(r["categories"]), n))
+        warned = sorted({c for r in res["cases"] for c in r["categories"] if c in WARNINGS})
+        if warned and not a.strict:
+            print("warning: %s (not counted; --strict to fail)" % ", ".join(warned), file=sys.stderr)
         return 1 if substantive(res, a.strict) else 0
     cases = load_cases(json.load(open(a.cases, encoding="utf-8")))
     thinks = a.think or [None]
