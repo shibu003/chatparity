@@ -186,6 +186,24 @@ chatparity compare hf.json ol.json --out result.json   # exit 1 = substantive di
   (dates masked). Through `tokenizers` alone, it also reproduced every stored token count
   and first-difference index.
 
+### From a real trainer
+
+Compare what your trainer actually tokenizes, not a re-render of the template. Next to
+the trainer (standard library only):
+
+```python
+from chatparity.dump_helper import dump
+dump(trainer, messages, "parity_dump.json", tools=tools)  # messages: the prompt of the first sample
+```
+
+It takes the first batch of the trainer's own dataloader and keeps the tokens before the
+first label that is not -100, so response-only masking (for example
+`train_on_responses_only`) has to be on. Then, where Ollama is:
+
+```sh
+chatparity check parity_dump.json --model qwen3:0.6b --out result.json
+```
+
 ### Cases
 
 `chatparity/cases.json` (the default for `--cases`) holds the conversations, written once in Hugging Face message form.
