@@ -1,0 +1,1218 @@
+{
+ "ollama": {
+  "tag": "granite3.1-dense:2b",
+  "version": "0.40.19",
+  "digest": "fba1ad01113e0dea1bd9817fa41852e98ddada7a07a3c1cddffef8d588e1fa1e",
+  "template_sha256": "f76a906816c425b37efb5d80c11318445aee26b65a0de9da500fced261131f37",
+  "capabilities": [
+   "completion",
+   "tools"
+  ],
+  "renderer": null,
+  "parser": null
+ },
+ "options": {
+  "temperature": 0,
+  "seed": 42,
+  "num_predict": 256
+ },
+ "runs": 3,
+ "questions": {
+  "tokyo": "What is the weather in Tokyo right now?",
+  "london": "Do I need an umbrella in London today?",
+  "cairo": "How warm is it in Cairo at the moment?"
+ },
+ "tools": [
+  {
+   "type": "function",
+   "function": {
+    "name": "get_weather",
+    "description": "Get the current weather for a city.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "city": {
+       "type": "string",
+       "description": "City name"
+      }
+     },
+     "required": [
+      "city"
+     ]
+    }
+   }
+  }
+ ],
+ "results": [
+  {
+   "question": "tokyo",
+   "condition": "A",
+   "runs": [
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "What is the weather in Tokyo right now?"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:49:44.5215Z",
+      "message": {
+       "role": "assistant",
+       "content": "[function call] {\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 6816441835,
+      "load_duration": 5715786,
+      "prompt_eval_count": 102,
+      "prompt_eval_cached_count": 0,
+      "prompt_eval_duration": 3916291000,
+      "eval_count": 24,
+      "eval_duration": 2885948000
+     },
+     "text": "[function call] {\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}",
+     "tool_calls": null,
+     "prefix": "[function call]",
+     "valid_call": true
+    },
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "What is the weather in Tokyo right now?"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:49:47.84584Z",
+      "message": {
+       "role": "assistant",
+       "content": "[function call] {\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 3316791152,
+      "load_duration": 7921409,
+      "prompt_eval_count": 102,
+      "prompt_eval_cached_count": 101,
+      "prompt_eval_duration": 106085000,
+      "eval_count": 24,
+      "eval_duration": 3194463000
+     },
+     "text": "[function call] {\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}",
+     "tool_calls": null,
+     "prefix": "[function call]",
+     "valid_call": true
+    },
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "What is the weather in Tokyo right now?"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:49:51.756129Z",
+      "message": {
+       "role": "assistant",
+       "content": "[function call] {\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 3905960766,
+      "load_duration": 8709406,
+      "prompt_eval_count": 102,
+      "prompt_eval_cached_count": 101,
+      "prompt_eval_duration": 166486000,
+      "eval_count": 24,
+      "eval_duration": 3720499000
+     },
+     "text": "[function call] {\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}",
+     "tool_calls": null,
+     "prefix": "[function call]",
+     "valid_call": true
+    }
+   ]
+  },
+  {
+   "question": "tokyo",
+   "condition": "B",
+   "runs": [
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "prompt": "<|start_of_role|>system<|end_of_role|>Knowledge Cutoff Date: April 2024.\nToday's Date: November 28, 2026.\nYou are Granite, developed by IBM. You are a helpful AI assistant with access to the following tools. When a tool is required to answer the user's query, respond with <|tool_call|> followed by a JSON list of tools used. If a tool does not exist in the provided list of tools, notify the user that you do not have the ability to fulfill the request.<|end_of_text|>\n<|start_of_role|>tools<|end_of_role|>[\n    {\n        \"type\": \"function\",\n        \"function\": {\n            \"name\": \"get_weather\",\n            \"description\": \"Get the current weather for a city.\",\n            \"parameters\": {\n                \"type\": \"object\",\n                \"properties\": {\n                    \"city\": {\n                        \"type\": \"string\",\n                        \"description\": \"City name\"\n                    }\n                },\n                \"required\": [\n                    \"city\"\n                ]\n            }\n        }\n    }\n]<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>What is the weather in Tokyo right now?<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:50:05.638756Z",
+      "response": "<tool_call>[{\"arguments\": {\"city\": \"Tokyo\"}, \"name\": \"get_weather\"}]",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 13874726741,
+      "load_duration": 8033593,
+      "prompt_eval_count": 230,
+      "prompt_eval_cached_count": 16,
+      "prompt_eval_duration": 10050193000,
+      "eval_count": 25,
+      "eval_duration": 3790898000
+     },
+     "text": "<tool_call>[{\"arguments\": {\"city\": \"Tokyo\"}, \"name\": \"get_weather\"}]",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "prompt": "<|start_of_role|>system<|end_of_role|>Knowledge Cutoff Date: April 2024.\nToday's Date: November 28, 2026.\nYou are Granite, developed by IBM. You are a helpful AI assistant with access to the following tools. When a tool is required to answer the user's query, respond with <|tool_call|> followed by a JSON list of tools used. If a tool does not exist in the provided list of tools, notify the user that you do not have the ability to fulfill the request.<|end_of_text|>\n<|start_of_role|>tools<|end_of_role|>[\n    {\n        \"type\": \"function\",\n        \"function\": {\n            \"name\": \"get_weather\",\n            \"description\": \"Get the current weather for a city.\",\n            \"parameters\": {\n                \"type\": \"object\",\n                \"properties\": {\n                    \"city\": {\n                        \"type\": \"string\",\n                        \"description\": \"City name\"\n                    }\n                },\n                \"required\": [\n                    \"city\"\n                ]\n            }\n        }\n    }\n]<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>What is the weather in Tokyo right now?<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:50:09.368209Z",
+      "response": "<tool_call>[{\"arguments\": {\"city\": \"Tokyo\"}, \"name\": \"get_weather\"}]",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 3725414391,
+      "load_duration": 6071313,
+      "prompt_eval_count": 230,
+      "prompt_eval_cached_count": 229,
+      "prompt_eval_duration": 138066000,
+      "eval_count": 25,
+      "eval_duration": 3574119000
+     },
+     "text": "<tool_call>[{\"arguments\": {\"city\": \"Tokyo\"}, \"name\": \"get_weather\"}]",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "prompt": "<|start_of_role|>system<|end_of_role|>Knowledge Cutoff Date: April 2024.\nToday's Date: November 28, 2026.\nYou are Granite, developed by IBM. You are a helpful AI assistant with access to the following tools. When a tool is required to answer the user's query, respond with <|tool_call|> followed by a JSON list of tools used. If a tool does not exist in the provided list of tools, notify the user that you do not have the ability to fulfill the request.<|end_of_text|>\n<|start_of_role|>tools<|end_of_role|>[\n    {\n        \"type\": \"function\",\n        \"function\": {\n            \"name\": \"get_weather\",\n            \"description\": \"Get the current weather for a city.\",\n            \"parameters\": {\n                \"type\": \"object\",\n                \"properties\": {\n                    \"city\": {\n                        \"type\": \"string\",\n                        \"description\": \"City name\"\n                    }\n                },\n                \"required\": [\n                    \"city\"\n                ]\n            }\n        }\n    }\n]<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>What is the weather in Tokyo right now?<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:50:13.435112Z",
+      "response": "<tool_call>[{\"arguments\": {\"city\": \"Tokyo\"}, \"name\": \"get_weather\"}]",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 4062166926,
+      "load_duration": 8005783,
+      "prompt_eval_count": 230,
+      "prompt_eval_cached_count": 229,
+      "prompt_eval_duration": 144456000,
+      "eval_count": 25,
+      "eval_duration": 3902327000
+     },
+     "text": "<tool_call>[{\"arguments\": {\"city\": \"Tokyo\"}, \"name\": \"get_weather\"}]",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    }
+   ]
+  },
+  {
+   "question": "tokyo",
+   "condition": "C",
+   "runs": [
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "prompt": "<|start_of_role|>system<|end_of_role|>Knowledge Cutoff Date: April 2024.\nYou are Granite, developed by IBM.<|end_of_text|>\n<|start_of_role|>tools<|end_of_role|>[\n{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"Get the current weather for a city.\",\"parameters\":{\"type\":\"object\",\"required\":[\"city\"],\"properties\":{\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n]<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>What is the weather in Tokyo right now?<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:50:17.094478Z",
+      "response": "[function call] {\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 3652525794,
+      "load_duration": 10919573,
+      "prompt_eval_count": 102,
+      "prompt_eval_cached_count": 101,
+      "prompt_eval_duration": 122596000,
+      "eval_count": 24,
+      "eval_duration": 3472594000
+     },
+     "text": "[function call] {\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}",
+     "tool_calls": null,
+     "prefix": "[function call]",
+     "valid_call": true
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "prompt": "<|start_of_role|>system<|end_of_role|>Knowledge Cutoff Date: April 2024.\nYou are Granite, developed by IBM.<|end_of_text|>\n<|start_of_role|>tools<|end_of_role|>[\n{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"Get the current weather for a city.\",\"parameters\":{\"type\":\"object\",\"required\":[\"city\"],\"properties\":{\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n]<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>What is the weather in Tokyo right now?<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:50:20.64161Z",
+      "response": "[function call] {\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 3542719207,
+      "load_duration": 9600415,
+      "prompt_eval_count": 102,
+      "prompt_eval_cached_count": 101,
+      "prompt_eval_duration": 156724000,
+      "eval_count": 24,
+      "eval_duration": 3369834000
+     },
+     "text": "[function call] {\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}",
+     "tool_calls": null,
+     "prefix": "[function call]",
+     "valid_call": true
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "prompt": "<|start_of_role|>system<|end_of_role|>Knowledge Cutoff Date: April 2024.\nYou are Granite, developed by IBM.<|end_of_text|>\n<|start_of_role|>tools<|end_of_role|>[\n{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"Get the current weather for a city.\",\"parameters\":{\"type\":\"object\",\"required\":[\"city\"],\"properties\":{\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n]<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>What is the weather in Tokyo right now?<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:50:26.531832Z",
+      "response": "[function call] {\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 5885138626,
+      "load_duration": 9819616,
+      "prompt_eval_count": 102,
+      "prompt_eval_cached_count": 101,
+      "prompt_eval_duration": 144980000,
+      "eval_count": 24,
+      "eval_duration": 5723330000
+     },
+     "text": "[function call] {\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}",
+     "tool_calls": null,
+     "prefix": "[function call]",
+     "valid_call": true
+    }
+   ]
+  },
+  {
+   "question": "london",
+   "condition": "A",
+   "runs": [
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "Do I need an umbrella in London today?"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:50:34.188939Z",
+      "message": {
+       "role": "assistant",
+       "content": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 7648526095,
+      "load_duration": 8324920,
+      "prompt_eval_count": 103,
+      "prompt_eval_cached_count": 87,
+      "prompt_eval_duration": 1404299000,
+      "eval_count": 24,
+      "eval_duration": 6225095000
+     },
+     "text": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    },
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "Do I need an umbrella in London today?"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:50:38.803998Z",
+      "message": {
+       "role": "assistant",
+       "content": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 4609668739,
+      "load_duration": 9253845,
+      "prompt_eval_count": 103,
+      "prompt_eval_cached_count": 102,
+      "prompt_eval_duration": 167106000,
+      "eval_count": 24,
+      "eval_duration": 4419499000
+     },
+     "text": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    },
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "Do I need an umbrella in London today?"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:50:43.082901Z",
+      "message": {
+       "role": "assistant",
+       "content": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 4274465640,
+      "load_duration": 8727155,
+      "prompt_eval_count": 103,
+      "prompt_eval_cached_count": 102,
+      "prompt_eval_duration": 171869000,
+      "eval_count": 24,
+      "eval_duration": 4084756000
+     },
+     "text": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    }
+   ]
+  },
+  {
+   "question": "london",
+   "condition": "B",
+   "runs": [
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "prompt": "<|start_of_role|>system<|end_of_role|>Knowledge Cutoff Date: April 2024.\nToday's Date: November 28, 2026.\nYou are Granite, developed by IBM. You are a helpful AI assistant with access to the following tools. When a tool is required to answer the user's query, respond with <|tool_call|> followed by a JSON list of tools used. If a tool does not exist in the provided list of tools, notify the user that you do not have the ability to fulfill the request.<|end_of_text|>\n<|start_of_role|>tools<|end_of_role|>[\n    {\n        \"type\": \"function\",\n        \"function\": {\n            \"name\": \"get_weather\",\n            \"description\": \"Get the current weather for a city.\",\n            \"parameters\": {\n                \"type\": \"object\",\n                \"properties\": {\n                    \"city\": {\n                        \"type\": \"string\",\n                        \"description\": \"City name\"\n                    }\n                },\n                \"required\": [\n                    \"city\"\n                ]\n            }\n        }\n    }\n]<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>Do I need an umbrella in London today?<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:50:48.112933Z",
+      "response": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 5022590505,
+      "load_duration": 9447477,
+      "prompt_eval_count": 231,
+      "prompt_eval_cached_count": 215,
+      "prompt_eval_duration": 891791000,
+      "eval_count": 24,
+      "eval_duration": 4077862000
+     },
+     "text": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "prompt": "<|start_of_role|>system<|end_of_role|>Knowledge Cutoff Date: April 2024.\nToday's Date: November 28, 2026.\nYou are Granite, developed by IBM. You are a helpful AI assistant with access to the following tools. When a tool is required to answer the user's query, respond with <|tool_call|> followed by a JSON list of tools used. If a tool does not exist in the provided list of tools, notify the user that you do not have the ability to fulfill the request.<|end_of_text|>\n<|start_of_role|>tools<|end_of_role|>[\n    {\n        \"type\": \"function\",\n        \"function\": {\n            \"name\": \"get_weather\",\n            \"description\": \"Get the current weather for a city.\",\n            \"parameters\": {\n                \"type\": \"object\",\n                \"properties\": {\n                    \"city\": {\n                        \"type\": \"string\",\n                        \"description\": \"City name\"\n                    }\n                },\n                \"required\": [\n                    \"city\"\n                ]\n            }\n        }\n    }\n]<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>Do I need an umbrella in London today?<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:50:52.656535Z",
+      "response": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 4538658655,
+      "load_duration": 9546174,
+      "prompt_eval_count": 231,
+      "prompt_eval_cached_count": 230,
+      "prompt_eval_duration": 164228000,
+      "eval_count": 24,
+      "eval_duration": 4354790000
+     },
+     "text": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "prompt": "<|start_of_role|>system<|end_of_role|>Knowledge Cutoff Date: April 2024.\nToday's Date: November 28, 2026.\nYou are Granite, developed by IBM. You are a helpful AI assistant with access to the following tools. When a tool is required to answer the user's query, respond with <|tool_call|> followed by a JSON list of tools used. If a tool does not exist in the provided list of tools, notify the user that you do not have the ability to fulfill the request.<|end_of_text|>\n<|start_of_role|>tools<|end_of_role|>[\n    {\n        \"type\": \"function\",\n        \"function\": {\n            \"name\": \"get_weather\",\n            \"description\": \"Get the current weather for a city.\",\n            \"parameters\": {\n                \"type\": \"object\",\n                \"properties\": {\n                    \"city\": {\n                        \"type\": \"string\",\n                        \"description\": \"City name\"\n                    }\n                },\n                \"required\": [\n                    \"city\"\n                ]\n            }\n        }\n    }\n]<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>Do I need an umbrella in London today?<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:50:57.546796Z",
+      "response": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 4885862332,
+      "load_duration": 8347813,
+      "prompt_eval_count": 231,
+      "prompt_eval_cached_count": 230,
+      "prompt_eval_duration": 173619000,
+      "eval_count": 24,
+      "eval_duration": 4696901000
+     },
+     "text": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    }
+   ]
+  },
+  {
+   "question": "london",
+   "condition": "C",
+   "runs": [
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "prompt": "<|start_of_role|>system<|end_of_role|>Knowledge Cutoff Date: April 2024.\nYou are Granite, developed by IBM.<|end_of_text|>\n<|start_of_role|>tools<|end_of_role|>[\n{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"Get the current weather for a city.\",\"parameters\":{\"type\":\"object\",\"required\":[\"city\"],\"properties\":{\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n]<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>Do I need an umbrella in London today?<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:51:02.5703Z",
+      "response": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 5015791445,
+      "load_duration": 9032178,
+      "prompt_eval_count": 103,
+      "prompt_eval_cached_count": 102,
+      "prompt_eval_duration": 168861000,
+      "eval_count": 24,
+      "eval_duration": 4813787000
+     },
+     "text": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "prompt": "<|start_of_role|>system<|end_of_role|>Knowledge Cutoff Date: April 2024.\nYou are Granite, developed by IBM.<|end_of_text|>\n<|start_of_role|>tools<|end_of_role|>[\n{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"Get the current weather for a city.\",\"parameters\":{\"type\":\"object\",\"required\":[\"city\"],\"properties\":{\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n]<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>Do I need an umbrella in London today?<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:51:06.143865Z",
+      "response": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 3568158488,
+      "load_duration": 9050287,
+      "prompt_eval_count": 103,
+      "prompt_eval_cached_count": 102,
+      "prompt_eval_duration": 132429000,
+      "eval_count": 24,
+      "eval_duration": 3421638000
+     },
+     "text": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "prompt": "<|start_of_role|>system<|end_of_role|>Knowledge Cutoff Date: April 2024.\nYou are Granite, developed by IBM.<|end_of_text|>\n<|start_of_role|>tools<|end_of_role|>[\n{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"Get the current weather for a city.\",\"parameters\":{\"type\":\"object\",\"required\":[\"city\"],\"properties\":{\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n]<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>Do I need an umbrella in London today?<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:51:09.836456Z",
+      "response": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 3688894628,
+      "load_duration": 10783603,
+      "prompt_eval_count": 103,
+      "prompt_eval_cached_count": 102,
+      "prompt_eval_duration": 140434000,
+      "eval_count": 24,
+      "eval_duration": 3532175000
+     },
+     "text": "<tool_call>[{\"arguments\": {\"city\": \"London\"}, \"name\": \"get_weather\"}]",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    }
+   ]
+  },
+  {
+   "question": "cairo",
+   "condition": "A",
+   "runs": [
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "How warm is it in Cairo at the moment?"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:51:14.300403Z",
+      "message": {
+       "role": "assistant",
+       "content": "<tool_call>[{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Cairo\"}}]"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 4457502406,
+      "load_duration": 8268497,
+      "prompt_eval_count": 103,
+      "prompt_eval_cached_count": 87,
+      "prompt_eval_duration": 704258000,
+      "eval_count": 25,
+      "eval_duration": 3735771000
+     },
+     "text": "<tool_call>[{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Cairo\"}}]",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    },
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "How warm is it in Cairo at the moment?"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:51:18.415815Z",
+      "message": {
+       "role": "assistant",
+       "content": "<tool_call>[{\"arguments\": {\"city\": \"Cairo\"}, \"name\": \"get_weather\"}]"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 4111014046,
+      "load_duration": 9416358,
+      "prompt_eval_count": 103,
+      "prompt_eval_cached_count": 102,
+      "prompt_eval_duration": 150446000,
+      "eval_count": 24,
+      "eval_duration": 3941311000
+     },
+     "text": "<tool_call>[{\"arguments\": {\"city\": \"Cairo\"}, \"name\": \"get_weather\"}]",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    },
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "How warm is it in Cairo at the moment?"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:51:22.485389Z",
+      "message": {
+       "role": "assistant",
+       "content": "<tool_call>[{\"arguments\": {\"city\": \"Cairo\"}, \"name\": \"get_weather\"}]"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 4065451700,
+      "load_duration": 9625823,
+      "prompt_eval_count": 103,
+      "prompt_eval_cached_count": 102,
+      "prompt_eval_duration": 146616000,
+      "eval_count": 24,
+      "eval_duration": 3899530000
+     },
+     "text": "<tool_call>[{\"arguments\": {\"city\": \"Cairo\"}, \"name\": \"get_weather\"}]",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    }
+   ]
+  },
+  {
+   "question": "cairo",
+   "condition": "B",
+   "runs": [
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "prompt": "<|start_of_role|>system<|end_of_role|>Knowledge Cutoff Date: April 2024.\nToday's Date: November 28, 2026.\nYou are Granite, developed by IBM. You are a helpful AI assistant with access to the following tools. When a tool is required to answer the user's query, respond with <|tool_call|> followed by a JSON list of tools used. If a tool does not exist in the provided list of tools, notify the user that you do not have the ability to fulfill the request.<|end_of_text|>\n<|start_of_role|>tools<|end_of_role|>[\n    {\n        \"type\": \"function\",\n        \"function\": {\n            \"name\": \"get_weather\",\n            \"description\": \"Get the current weather for a city.\",\n            \"parameters\": {\n                \"type\": \"object\",\n                \"properties\": {\n                    \"city\": {\n                        \"type\": \"string\",\n                        \"description\": \"City name\"\n                    }\n                },\n                \"required\": [\n                    \"city\"\n                ]\n            }\n        }\n    }\n]<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>How warm is it in Cairo at the moment?<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:51:27.841305Z",
+      "response": "<tool_call>[{\"arguments\": {\"city\": \"Cairo\"}, \"name\": \"get_weather\"}]",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 5349385919,
+      "load_duration": 9085430,
+      "prompt_eval_count": 231,
+      "prompt_eval_cached_count": 215,
+      "prompt_eval_duration": 1043586000,
+      "eval_count": 24,
+      "eval_duration": 4273206000
+     },
+     "text": "<tool_call>[{\"arguments\": {\"city\": \"Cairo\"}, \"name\": \"get_weather\"}]",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "prompt": "<|start_of_role|>system<|end_of_role|>Knowledge Cutoff Date: April 2024.\nToday's Date: November 28, 2026.\nYou are Granite, developed by IBM. You are a helpful AI assistant with access to the following tools. When a tool is required to answer the user's query, respond with <|tool_call|> followed by a JSON list of tools used. If a tool does not exist in the provided list of tools, notify the user that you do not have the ability to fulfill the request.<|end_of_text|>\n<|start_of_role|>tools<|end_of_role|>[\n    {\n        \"type\": \"function\",\n        \"function\": {\n            \"name\": \"get_weather\",\n            \"description\": \"Get the current weather for a city.\",\n            \"parameters\": {\n                \"type\": \"object\",\n                \"properties\": {\n                    \"city\": {\n                        \"type\": \"string\",\n                        \"description\": \"City name\"\n                    }\n                },\n                \"required\": [\n                    \"city\"\n                ]\n            }\n        }\n    }\n]<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>How warm is it in Cairo at the moment?<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:51:32.012786Z",
+      "response": "<tool_call>[{\"arguments\": {\"city\": \"Cairo\"}, \"name\": \"get_weather\"}]",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 4167738798,
+      "load_duration": 8302593,
+      "prompt_eval_count": 231,
+      "prompt_eval_cached_count": 230,
+      "prompt_eval_duration": 170254000,
+      "eval_count": 24,
+      "eval_duration": 3981604000
+     },
+     "text": "<tool_call>[{\"arguments\": {\"city\": \"Cairo\"}, \"name\": \"get_weather\"}]",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "prompt": "<|start_of_role|>system<|end_of_role|>Knowledge Cutoff Date: April 2024.\nToday's Date: November 28, 2026.\nYou are Granite, developed by IBM. You are a helpful AI assistant with access to the following tools. When a tool is required to answer the user's query, respond with <|tool_call|> followed by a JSON list of tools used. If a tool does not exist in the provided list of tools, notify the user that you do not have the ability to fulfill the request.<|end_of_text|>\n<|start_of_role|>tools<|end_of_role|>[\n    {\n        \"type\": \"function\",\n        \"function\": {\n            \"name\": \"get_weather\",\n            \"description\": \"Get the current weather for a city.\",\n            \"parameters\": {\n                \"type\": \"object\",\n                \"properties\": {\n                    \"city\": {\n                        \"type\": \"string\",\n                        \"description\": \"City name\"\n                    }\n                },\n                \"required\": [\n                    \"city\"\n                ]\n            }\n        }\n    }\n]<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>How warm is it in Cairo at the moment?<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:51:36.100896Z",
+      "response": "<tool_call>[{\"arguments\": {\"city\": \"Cairo\"}, \"name\": \"get_weather\"}]",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 4084211404,
+      "load_duration": 7358254,
+      "prompt_eval_count": 231,
+      "prompt_eval_cached_count": 230,
+      "prompt_eval_duration": 176683000,
+      "eval_count": 24,
+      "eval_duration": 3893018000
+     },
+     "text": "<tool_call>[{\"arguments\": {\"city\": \"Cairo\"}, \"name\": \"get_weather\"}]",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    }
+   ]
+  },
+  {
+   "question": "cairo",
+   "condition": "C",
+   "runs": [
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "prompt": "<|start_of_role|>system<|end_of_role|>Knowledge Cutoff Date: April 2024.\nYou are Granite, developed by IBM.<|end_of_text|>\n<|start_of_role|>tools<|end_of_role|>[\n{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"Get the current weather for a city.\",\"parameters\":{\"type\":\"object\",\"required\":[\"city\"],\"properties\":{\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n]<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>How warm is it in Cairo at the moment?<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:51:40.087424Z",
+      "response": "<tool_call>[{\"arguments\": {\"city\": \"Cairo\"}, \"name\": \"get_weather\"}]",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 3976724340,
+      "load_duration": 12991769,
+      "prompt_eval_count": 103,
+      "prompt_eval_cached_count": 102,
+      "prompt_eval_duration": 144124000,
+      "eval_count": 24,
+      "eval_duration": 3800011000
+     },
+     "text": "<tool_call>[{\"arguments\": {\"city\": \"Cairo\"}, \"name\": \"get_weather\"}]",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "prompt": "<|start_of_role|>system<|end_of_role|>Knowledge Cutoff Date: April 2024.\nYou are Granite, developed by IBM.<|end_of_text|>\n<|start_of_role|>tools<|end_of_role|>[\n{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"Get the current weather for a city.\",\"parameters\":{\"type\":\"object\",\"required\":[\"city\"],\"properties\":{\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n]<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>How warm is it in Cairo at the moment?<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:51:43.719297Z",
+      "response": "<tool_call>[{\"arguments\": {\"city\": \"Cairo\"}, \"name\": \"get_weather\"}]",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 3627757906,
+      "load_duration": 8084671,
+      "prompt_eval_count": 103,
+      "prompt_eval_cached_count": 102,
+      "prompt_eval_duration": 165375000,
+      "eval_count": 24,
+      "eval_duration": 3448225000
+     },
+     "text": "<tool_call>[{\"arguments\": {\"city\": \"Cairo\"}, \"name\": \"get_weather\"}]",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "granite3.1-dense:2b",
+      "prompt": "<|start_of_role|>system<|end_of_role|>Knowledge Cutoff Date: April 2024.\nYou are Granite, developed by IBM.<|end_of_text|>\n<|start_of_role|>tools<|end_of_role|>[\n{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"Get the current weather for a city.\",\"parameters\":{\"type\":\"object\",\"required\":[\"city\"],\"properties\":{\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n]<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>How warm is it in Cairo at the moment?<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "granite3.1-dense:2b",
+      "created_at": "2026-11-29T04:51:47.875876Z",
+      "response": "<tool_call>[{\"arguments\": {\"city\": \"Cairo\"}, \"name\": \"get_weather\"}]",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 4152127981,
+      "load_duration": 10167928,
+      "prompt_eval_count": 103,
+      "prompt_eval_cached_count": 102,
+      "prompt_eval_duration": 154852000,
+      "eval_count": 24,
+      "eval_duration": 3962543000
+     },
+     "text": "<tool_call>[{\"arguments\": {\"city\": \"Cairo\"}, \"name\": \"get_weather\"}]",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    }
+   ]
+  }
+ ]
+}

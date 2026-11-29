@@ -1,0 +1,1297 @@
+{
+ "ollama": {
+  "tag": "qwen3:0.6b",
+  "version": "0.40.19",
+  "digest": "7df6b6e09427a769808717c0a93cadc4ae99ed4eb8bf5ca557c90846becea435",
+  "template_sha256": "ae370d884f108d16e7cc8fd5259ebc5773a0afa6e078b11f4ed7e39a27e0dfc4",
+  "capabilities": [
+   "completion",
+   "tools",
+   "thinking"
+  ],
+  "renderer": null,
+  "parser": null
+ },
+ "options": {
+  "temperature": 0,
+  "seed": 42,
+  "num_predict": 256
+ },
+ "runs": 3,
+ "questions": {
+  "tokyo": "What is the weather in Tokyo right now?",
+  "london": "Do I need an umbrella in London today?",
+  "cairo": "How warm is it in Cairo at the moment?"
+ },
+ "tools": [
+  {
+   "type": "function",
+   "function": {
+    "name": "get_weather",
+    "description": "Get the current weather for a city.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "city": {
+       "type": "string",
+       "description": "City name"
+      }
+     },
+     "required": [
+      "city"
+     ]
+    }
+   }
+  }
+ ],
+ "results": [
+  {
+   "question": "tokyo",
+   "condition": "A",
+   "runs": [
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "qwen3:0.6b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "What is the weather in Tokyo right now?"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      },
+      "think": false
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:12.233382Z",
+      "message": {
+       "role": "assistant",
+       "content": "",
+       "tool_calls": [
+        {
+         "id": "call_gkpvodu1",
+         "function": {
+          "index": 0,
+          "name": "get_weather",
+          "arguments": {
+           "city": "Tokyo"
+          }
+         }
+        }
+       ]
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 1504615236,
+      "load_duration": 2580427,
+      "prompt_eval_count": 152,
+      "prompt_eval_cached_count": 0,
+      "prompt_eval_duration": 917705000,
+      "eval_count": 21,
+      "eval_duration": 559201000
+     },
+     "text": "",
+     "tool_calls": [
+      {
+       "id": "call_gkpvodu1",
+       "function": {
+        "index": 0,
+        "name": "get_weather",
+        "arguments": {
+         "city": "Tokyo"
+        }
+       }
+      }
+     ],
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "qwen3:0.6b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "What is the weather in Tokyo right now?"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      },
+      "think": false
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:12.842146Z",
+      "message": {
+       "role": "assistant",
+       "content": "",
+       "tool_calls": [
+        {
+         "id": "call_8zxdnn1u",
+         "function": {
+          "index": 0,
+          "name": "get_weather",
+          "arguments": {
+           "city": "Tokyo"
+          }
+         }
+        }
+       ]
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 604723841,
+      "load_duration": 5116668,
+      "prompt_eval_count": 152,
+      "prompt_eval_cached_count": 151,
+      "prompt_eval_duration": 26360000,
+      "eval_count": 21,
+      "eval_duration": 567360000
+     },
+     "text": "",
+     "tool_calls": [
+      {
+       "id": "call_8zxdnn1u",
+       "function": {
+        "index": 0,
+        "name": "get_weather",
+        "arguments": {
+         "city": "Tokyo"
+        }
+       }
+      }
+     ],
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "qwen3:0.6b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "What is the weather in Tokyo right now?"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      },
+      "think": false
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:13.440613Z",
+      "message": {
+       "role": "assistant",
+       "content": "",
+       "tool_calls": [
+        {
+         "id": "call_3sl1wnvn",
+         "function": {
+          "index": 0,
+          "name": "get_weather",
+          "arguments": {
+           "city": "Tokyo"
+          }
+         }
+        }
+       ]
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 596182000,
+      "load_duration": 4568332,
+      "prompt_eval_count": 152,
+      "prompt_eval_cached_count": 151,
+      "prompt_eval_duration": 25448000,
+      "eval_count": 21,
+      "eval_duration": 557794000
+     },
+     "text": "",
+     "tool_calls": [
+      {
+       "id": "call_3sl1wnvn",
+       "function": {
+        "index": 0,
+        "name": "get_weather",
+        "arguments": {
+         "city": "Tokyo"
+        }
+       }
+      }
+     ],
+     "prefix": "none",
+     "valid_call": false
+    }
+   ]
+  },
+  {
+   "question": "tokyo",
+   "condition": "B",
+   "runs": [
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}}, \"required\": [\"city\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nWhat is the weather in Tokyo right now?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:15.064137Z",
+      "response": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}\n</tool_call>",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 1619998036,
+      "load_duration": 7553423,
+      "prompt_eval_count": 168,
+      "prompt_eval_cached_count": 2,
+      "prompt_eval_duration": 1031005000,
+      "eval_count": 21,
+      "eval_duration": 552942000
+     },
+     "text": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}\n</tool_call>",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}}, \"required\": [\"city\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nWhat is the weather in Tokyo right now?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:15.672491Z",
+      "response": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}\n</tool_call>",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 606162408,
+      "load_duration": 4175737,
+      "prompt_eval_count": 168,
+      "prompt_eval_cached_count": 167,
+      "prompt_eval_duration": 26145000,
+      "eval_count": 21,
+      "eval_duration": 572152000
+     },
+     "text": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}\n</tool_call>",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}}, \"required\": [\"city\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nWhat is the weather in Tokyo right now?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:16.285529Z",
+      "response": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}\n</tool_call>",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 610764436,
+      "load_duration": 4080246,
+      "prompt_eval_count": 168,
+      "prompt_eval_cached_count": 167,
+      "prompt_eval_duration": 25651000,
+      "eval_count": 21,
+      "eval_duration": 577099000
+     },
+     "text": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}\n</tool_call>",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    }
+   ]
+  },
+  {
+   "question": "tokyo",
+   "condition": "C",
+   "runs": [
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {get_weather Get the current weather for a city. {object <nil> <nil> [city] {\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nWhat is the weather in Tokyo right now? /no_think<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:16.945372Z",
+      "response": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}\n</tool_call>",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 654829627,
+      "load_duration": 6686811,
+      "prompt_eval_count": 152,
+      "prompt_eval_cached_count": 151,
+      "prompt_eval_duration": 22032000,
+      "eval_count": 21,
+      "eval_duration": 587524000
+     },
+     "text": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}\n</tool_call>",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {get_weather Get the current weather for a city. {object <nil> <nil> [city] {\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nWhat is the weather in Tokyo right now? /no_think<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:17.593494Z",
+      "response": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}\n</tool_call>",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 645466074,
+      "load_duration": 4498873,
+      "prompt_eval_count": 152,
+      "prompt_eval_cached_count": 151,
+      "prompt_eval_duration": 29698000,
+      "eval_count": 21,
+      "eval_duration": 607080000
+     },
+     "text": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}\n</tool_call>",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {get_weather Get the current weather for a city. {object <nil> <nil> [city] {\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nWhat is the weather in Tokyo right now? /no_think<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:18.247197Z",
+      "response": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}\n</tool_call>",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 650974601,
+      "load_duration": 7771031,
+      "prompt_eval_count": 152,
+      "prompt_eval_cached_count": 151,
+      "prompt_eval_duration": 27732000,
+      "eval_count": 21,
+      "eval_duration": 611033000
+     },
+     "text": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}\n</tool_call>",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    }
+   ]
+  },
+  {
+   "question": "london",
+   "condition": "A",
+   "runs": [
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "qwen3:0.6b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "Do I need an umbrella in London today?"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      },
+      "think": false
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:18.803793Z",
+      "message": {
+       "role": "assistant",
+       "content": "Yes, you will need an umbrella in London today."
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 552591261,
+      "load_duration": 5150491,
+      "prompt_eval_count": 152,
+      "prompt_eval_cached_count": 130,
+      "prompt_eval_duration": 194955000,
+      "eval_count": 12,
+      "eval_duration": 345311000
+     },
+     "text": "Yes, you will need an umbrella in London today.",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "qwen3:0.6b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "Do I need an umbrella in London today?"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      },
+      "think": false
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:19.198477Z",
+      "message": {
+       "role": "assistant",
+       "content": "Yes, you will need an umbrella in London today."
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 390883736,
+      "load_duration": 7550452,
+      "prompt_eval_count": 152,
+      "prompt_eval_cached_count": 151,
+      "prompt_eval_duration": 28259000,
+      "eval_count": 12,
+      "eval_duration": 347961000
+     },
+     "text": "Yes, you will need an umbrella in London today.",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "qwen3:0.6b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "Do I need an umbrella in London today?"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      },
+      "think": false
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:19.628952Z",
+      "message": {
+       "role": "assistant",
+       "content": "Yes, you will need an umbrella in London today."
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 427882857,
+      "load_duration": 5240409,
+      "prompt_eval_count": 152,
+      "prompt_eval_cached_count": 151,
+      "prompt_eval_duration": 26989000,
+      "eval_count": 12,
+      "eval_duration": 388928000
+     },
+     "text": "Yes, you will need an umbrella in London today.",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    }
+   ]
+  },
+  {
+   "question": "london",
+   "condition": "B",
+   "runs": [
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}}, \"required\": [\"city\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nDo I need an umbrella in London today?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:20.841481Z",
+      "response": "Yes, you will need an umbrella in London today. The weather in London is currently cloudy and partly overcast, so it's recommended to carry an umbrella.",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 1208785799,
+      "load_duration": 4082019,
+      "prompt_eval_count": 168,
+      "prompt_eval_cached_count": 150,
+      "prompt_eval_duration": 173145000,
+      "eval_count": 33,
+      "eval_duration": 1011000000
+     },
+     "text": "Yes, you will need an umbrella in London today. The weather in London is currently cloudy and partly overcast, so it's recommended to carry an umbrella.",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}}, \"required\": [\"city\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nDo I need an umbrella in London today?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:21.6162Z",
+      "response": "Yes, you will need an umbrella in London today. The weather in London is currently cloudy and partly rainy.",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 771992549,
+      "load_duration": 5606899,
+      "prompt_eval_count": 168,
+      "prompt_eval_cached_count": 167,
+      "prompt_eval_duration": 29423000,
+      "eval_count": 23,
+      "eval_duration": 733026000
+     },
+     "text": "Yes, you will need an umbrella in London today. The weather in London is currently cloudy and partly rainy.",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}}, \"required\": [\"city\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nDo I need an umbrella in London today?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:22.406809Z",
+      "response": "Yes, you will need an umbrella in London today. The weather in London is currently cloudy and partly rainy.",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 787564836,
+      "load_duration": 6095733,
+      "prompt_eval_count": 168,
+      "prompt_eval_cached_count": 167,
+      "prompt_eval_duration": 30253000,
+      "eval_count": 23,
+      "eval_duration": 747433000
+     },
+     "text": "Yes, you will need an umbrella in London today. The weather in London is currently cloudy and partly rainy.",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    }
+   ]
+  },
+  {
+   "question": "london",
+   "condition": "C",
+   "runs": [
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {get_weather Get the current weather for a city. {object <nil> <nil> [city] {\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nDo I need an umbrella in London today? /no_think<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:22.854656Z",
+      "response": "Yes, you will need an umbrella in London today.",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 443675124,
+      "load_duration": 5900508,
+      "prompt_eval_count": 152,
+      "prompt_eval_cached_count": 151,
+      "prompt_eval_duration": 26272000,
+      "eval_count": 12,
+      "eval_duration": 376467000
+     },
+     "text": "Yes, you will need an umbrella in London today.",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {get_weather Get the current weather for a city. {object <nil> <nil> [city] {\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nDo I need an umbrella in London today? /no_think<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:23.277355Z",
+      "response": "Yes, you will need an umbrella in London today.",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 420015531,
+      "load_duration": 4887568,
+      "prompt_eval_count": 152,
+      "prompt_eval_cached_count": 151,
+      "prompt_eval_duration": 31393000,
+      "eval_count": 12,
+      "eval_duration": 379731000
+     },
+     "text": "Yes, you will need an umbrella in London today.",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {get_weather Get the current weather for a city. {object <nil> <nil> [city] {\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nDo I need an umbrella in London today? /no_think<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:23.678956Z",
+      "response": "Yes, you will need an umbrella in London today.",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 399014995,
+      "load_duration": 5092465,
+      "prompt_eval_count": 152,
+      "prompt_eval_cached_count": 151,
+      "prompt_eval_duration": 31902000,
+      "eval_count": 12,
+      "eval_duration": 358236000
+     },
+     "text": "Yes, you will need an umbrella in London today.",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    }
+   ]
+  },
+  {
+   "question": "cairo",
+   "condition": "A",
+   "runs": [
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "qwen3:0.6b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "How warm is it in Cairo at the moment?"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      },
+      "think": false
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:24.241873Z",
+      "message": {
+       "role": "assistant",
+       "content": "The current weather in Cairo is warm and sunny."
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 558724868,
+      "load_duration": 5239652,
+      "prompt_eval_count": 153,
+      "prompt_eval_cached_count": 130,
+      "prompt_eval_duration": 225642000,
+      "eval_count": 11,
+      "eval_duration": 321381000
+     },
+     "text": "The current weather in Cairo is warm and sunny.",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "qwen3:0.6b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "How warm is it in Cairo at the moment?"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      },
+      "think": false
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:24.606714Z",
+      "message": {
+       "role": "assistant",
+       "content": "The current weather in Cairo is warm and sunny."
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 361987877,
+      "load_duration": 5832158,
+      "prompt_eval_count": 153,
+      "prompt_eval_cached_count": 152,
+      "prompt_eval_duration": 29337000,
+      "eval_count": 11,
+      "eval_duration": 319875000
+     },
+     "text": "The current weather in Cairo is warm and sunny.",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "qwen3:0.6b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "How warm is it in Cairo at the moment?"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      },
+      "think": false
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:24.97155Z",
+      "message": {
+       "role": "assistant",
+       "content": "The current weather in Cairo is warm and sunny."
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 361881804,
+      "load_duration": 5227158,
+      "prompt_eval_count": 153,
+      "prompt_eval_cached_count": 152,
+      "prompt_eval_duration": 28968000,
+      "eval_count": 11,
+      "eval_duration": 320359000
+     },
+     "text": "The current weather in Cairo is warm and sunny.",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    }
+   ]
+  },
+  {
+   "question": "cairo",
+   "condition": "B",
+   "runs": [
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}}, \"required\": [\"city\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nHow warm is it in Cairo at the moment?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:25.852067Z",
+      "response": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Cairo\"}}\n</tool_call>",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 875941911,
+      "load_duration": 7345288,
+      "prompt_eval_count": 169,
+      "prompt_eval_cached_count": 150,
+      "prompt_eval_duration": 185777000,
+      "eval_count": 21,
+      "eval_duration": 664040000
+     },
+     "text": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Cairo\"}}\n</tool_call>",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}}, \"required\": [\"city\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nHow warm is it in Cairo at the moment?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:26.565637Z",
+      "response": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Cairo\"}}\n</tool_call>",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 710664700,
+      "load_duration": 5745978,
+      "prompt_eval_count": 169,
+      "prompt_eval_cached_count": 168,
+      "prompt_eval_duration": 29072000,
+      "eval_count": 21,
+      "eval_duration": 671551000
+     },
+     "text": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Cairo\"}}\n</tool_call>",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}}, \"required\": [\"city\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nHow warm is it in Cairo at the moment?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:27.267562Z",
+      "response": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Cairo\"}}\n</tool_call>",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 698872020,
+      "load_duration": 5423039,
+      "prompt_eval_count": 169,
+      "prompt_eval_cached_count": 168,
+      "prompt_eval_duration": 29770000,
+      "eval_count": 21,
+      "eval_duration": 659396000
+     },
+     "text": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Cairo\"}}\n</tool_call>",
+     "tool_calls": null,
+     "prefix": "<tool_call>",
+     "valid_call": true
+    }
+   ]
+  },
+  {
+   "question": "cairo",
+   "condition": "C",
+   "runs": [
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {get_weather Get the current weather for a city. {object <nil> <nil> [city] {\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nHow warm is it in Cairo at the moment? /no_think<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:27.661308Z",
+      "response": "The current weather in Cairo is warm and sunny.",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 387793566,
+      "load_duration": 9058911,
+      "prompt_eval_count": 153,
+      "prompt_eval_cached_count": 152,
+      "prompt_eval_duration": 29059000,
+      "eval_count": 11,
+      "eval_duration": 331546000
+     },
+     "text": "The current weather in Cairo is warm and sunny.",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {get_weather Get the current weather for a city. {object <nil> <nil> [city] {\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nHow warm is it in Cairo at the moment? /no_think<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:28.039576Z",
+      "response": "The current weather in Cairo is warm and sunny.",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 375101931,
+      "load_duration": 8194063,
+      "prompt_eval_count": 153,
+      "prompt_eval_cached_count": 152,
+      "prompt_eval_duration": 29693000,
+      "eval_count": 11,
+      "eval_duration": 332874000
+     },
+     "text": "The current weather in Cairo is warm and sunny.",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {get_weather Get the current weather for a city. {object <nil> <nil> [city] {\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nHow warm is it in Cairo at the moment? /no_think<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:49:28.43349Z",
+      "response": "The current weather in Cairo is warm and sunny.",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 391132887,
+      "load_duration": 5312194,
+      "prompt_eval_count": 153,
+      "prompt_eval_cached_count": 152,
+      "prompt_eval_duration": 36174000,
+      "eval_count": 11,
+      "eval_duration": 344856000
+     },
+     "text": "The current weather in Cairo is warm and sunny.",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    }
+   ]
+  }
+ ]
+}

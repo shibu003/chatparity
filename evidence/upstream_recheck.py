@@ -3,7 +3,7 @@
   python evidence/upstream_recheck.py selftest SURVEY.json     # offline: detectors vs the 0.32.9 strings
   python evidence/upstream_recheck.py hf granite|qwen3 SNAPSHOT_DIR  # needs transformers; condition B prompts
   python evidence/upstream_recheck.py render SURVEY.json        # Ollama, _debug_render_only, 1 model at a time
-  python evidence/upstream_recheck.py raw granite|qwen3          # Ollama, real generation
+  python evidence/upstream_recheck.py raw granite|qwen3 [en]     # Ollama, real generation; en = the 0.32.9 English inputs
   python evidence/upstream_recheck.py tables                    # offline: markdown for the raw runs, this and 0.32.9
 
 SURVEY.json is the 0.32.9 survey result (parity_results_1128_all.json, not in this repository).
@@ -234,24 +234,40 @@ def render(survey_path):
         f.write("\n".join(md + detail) + "\n")
 
 
-def raw(key):
+def previous():
+    """The 0.32.9 English A/B/C run, {tag: model record}, and its question texts."""
+    prev = json.load(open(os.path.join(HERE, "tool_call_experiment_%s.json" % DATE), encoding="utf-8"))
+    assert (prev["options"], prev["runs"], prev["tools"]) == (OPTIONS, RUNS, TOOLS)
+    return {m["model"]: m for m in prev["models"]}, prev["questions"]
+
+
+def raw(key, lang="ja"):
     tag, think = RAW[key]["tag"], RAW[key]["think"]
     extra = {} if think is None else {"think": think}
-    hfp = json.load(open(prompts_path(key), encoding="utf-8"))
+    if lang == "en":  # the very strings sent on 0.32.9, not a re-render
+        models, questions = previous()
+        old_q = {q["id"]: q["prompts"] for q in models[tag]["questions"]}
+        hfp = {"prompts": {k: v["raw_hf"] for k, v in old_q.items()}}
+    else:
+        questions = QUESTIONS
+        hfp = json.load(open(prompts_path(key), encoding="utf-8"))
     client = Logged()
     version = client.call("/api/version")["version"]
     cases = op.load_cases({"schema": op.SCHEMA_CASES, "cases": [
-        {"id": k, "tools": TOOLS, "messages": [{"role": "user", "content": q}]} for k, q in QUESTIONS.items()]})
+        {"id": k, "tools": TOOLS, "messages": [{"role": "user", "content": q}]} for k, q in questions.items()]})
     got = op.render_ollama(cases, tag, client, thinks=(think,))  # also unloads other models
     own = {j["case"]: j["text"] for j in got["jobs"]}
-    out = {"ollama": got["ollama"], "options": OPTIONS, "runs": RUNS, "questions": QUESTIONS, "tools": TOOLS, "results": []}
-    name = os.path.join(HERE, "upstream_recheck_%s_%s_raw_%s" % (version, key, DATE))
+    if lang == "en":
+        for qid, prompts in old_q.items():
+            print(qid, "Ollama render identical to 0.32.9:", own[qid] == prompts["raw_ollama"])
+    out = {"ollama": got["ollama"], "options": OPTIONS, "runs": RUNS, "questions": questions, "tools": TOOLS, "results": []}
+    name = os.path.join(HERE, "upstream_recheck_%s_%s_raw_%s" % (version, key + ("_en" if lang == "en" else ""), DATE))
     if os.path.exists(name + ".json"):  # resume: a run cut off by the 300 s lane keeps its finished cells
         old = json.load(open(name + ".json", encoding="utf-8"))
         assert (old["ollama"], old["options"], old["questions"]) == (out["ollama"], OPTIONS, QUESTIONS), "stale file"
         out = old
     done = {(x["question"], x["condition"]) for x in out["results"] if len(x["runs"]) == RUNS}
-    for qid, question in QUESTIONS.items():
+    for qid, question in questions.items():
         for cond in ("A", "B", "C"):
             if (qid, cond) in done:
                 continue
@@ -300,9 +316,10 @@ LEGEND = "A = /api/chat with tools; B = HF template string, raw; C = Ollama's re
 
 
 def tables():
-    for key in RAW:
+    english = {}
+    for key, name in [(k, k + suffix) for k in RAW for suffix in ("", "_en")]:
         for fn in sorted(os.listdir(HERE)):
-            if not (fn.startswith("upstream_recheck_") and fn.endswith("_%s_raw_%s.json" % (key, DATE))):
+            if not (fn.startswith("upstream_recheck_") and fn.endswith("_%s_raw_%s.json" % (name, DATE))):
                 continue
             d = json.load(open(os.path.join(HERE, fn), encoding="utf-8"))
             md = ["# %s on Ollama %s, think=%s, %s, %d runs each" % (
@@ -310,17 +327,41 @@ def tables():
                   "", LEGEND, "Questions: " + " / ".join("%s = %s" % kv for kv in d["questions"].items()), ""] + HEAD
             for x in d["results"]:
                 md += table_rows(x["question"], x["condition"], x["runs"])
+            if name.endswith("_en"):
+                english[d["ollama"]["tag"]] = d
             write(os.path.join(HERE, fn[:-5] + ".md"), md)
-    prev = json.load(open(os.path.join(HERE, "tool_call_experiment_%s.json" % DATE), encoding="utf-8"))
+    models, questions = previous()
     md = ["# Ollama 0.32.9: the earlier A/B/C run (tool_call_experiment_%s.json, read only)" % DATE, "", LEGEND,
-          "Not the same inputs as the 0.40.19 run: the questions here are English (%s)." % " / ".join(prev["questions"].values())]
-    for m in prev["models"]:
+          "Questions are English (%s)." % " / ".join(questions.values())]
+    side = ["# The same English inputs on 0.32.9 and 0.40.19 (%s, %d runs each)" % (json.dumps(OPTIONS), RUNS), "",
+            LEGEND, "Questions: " + " / ".join("%s = %s" % kv for kv in questions.items())]
+    for tag, m in models.items():
         assert m["ollama"]["version"] == "0.32.9"
-        md += ["", "## %s (digest %s)" % (m["model"], m["ollama"]["digest"][:12]), ""] + HEAD
-        for q in m["questions"]:
-            for cond, way in (("A", "chat"), ("B", "raw_hf"), ("C", "raw_ollama")):
-                md += table_rows(q["id"], cond, q["results"][way])
+        rows = {(q["id"], cond): table_rows(q["id"], cond, q["results"][way]) for q in m["questions"]
+                for cond, way in (("A", "chat"), ("B", "raw_hf"), ("C", "raw_ollama"))}
+        md += ["", "## %s (digest %s)" % (tag, m["ollama"]["digest"][:12]), ""] + HEAD + sum(rows.values(), [])
+        if tag not in english:
+            continue
+        new = english[tag]
+        newrows = {(x["question"], x["condition"]): x["runs"] for x in new["results"]}
+        assert new["ollama"]["digest"] == m["ollama"]["digest"] and set(newrows) == set(rows)
+        for version, table in (("0.32.9", rows), (new["ollama"]["version"],
+                                                  {k: table_rows(k[0], k[1], v) for k, v in newrows.items()})):
+            side += ["", "## %s on %s" % (tag, version), ""] + HEAD + sum((table[k] for k in rows), [])
+        side += ["", "| %s: runs out of 9 | A parsed tool_calls | A call-shaped text left in content | B valid call | C valid call |" % tag,
+                 "|---|---|---|---|---|"]
+        old_runs = {(q["id"], cond): q["results"][way] for q in m["questions"]
+                    for cond, way in (("A", "chat"), ("B", "raw_hf"), ("C", "raw_ollama"))}
+        for version, runs in (("0.32.9", old_runs), (new["ollama"]["version"], newrows)):
+            flat = lambda cond: [x for k, v in runs.items() if k[1] == cond for x in v]
+            text = lambda x: x["text"] if "text" in x else x.get("response", x.get("content"))
+            side.append("| %s | %d | %d | %d | %d |" % (
+                version, sum(bool(x.get("tool_calls")) for x in flat("A")),
+                sum(judge(text(x))["valid_call"] and not x.get("tool_calls") for x in flat("A")),
+                sum(judge(text(x))["valid_call"] for x in flat("B")), sum(judge(text(x))["valid_call"] for x in flat("C"))))
     write(os.path.join(HERE, "upstream_recheck_0.32.9_english_raw_%s.md" % DATE), md)
+    if english:
+        write(os.path.join(HERE, "upstream_recheck_english_by_version_%s.md" % DATE), side)
 
 
 def write(path, lines):

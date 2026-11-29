@@ -1,7 +1,7 @@
 # Ollama 0.32.9: the earlier A/B/C run (tool_call_experiment_20261128.json, read only)
 
 A = /api/chat with tools; B = HF template string, raw; C = Ollama's rendered string, raw.
-Not the same inputs as the 0.40.19 run: the questions here are English (What is the weather in Tokyo right now? / Do I need an umbrella in London today? / How warm is it in Cairo at the moment?).
+Questions are English (What is the weather in Tokyo right now? / Do I need an umbrella in London today? / How warm is it in Cairo at the moment?).
 
 ## granite3.1-dense:2b (digest fba1ad01113e)
 
