@@ -210,6 +210,16 @@ def test_classify():
         check("classify: %s" % want[0], got == want, got)
 
 
+def test_redirect_drops_token():
+    import urllib.request
+    h = op.NoAuthAcrossHosts()
+    req = lambda: urllib.request.Request("https://huggingface.co/r/resolve/main/tokenizer.json", headers={"Authorization": "Bearer secret"})
+    other = h.redirect_request(req(), None, 302, "Found", {}, "https://cdn.example.net/blob?sig=1")
+    same = h.redirect_request(req(), None, 307, "Temporary", {}, "https://huggingface.co/api/resolve-cache/x")
+    check("redirect: token dropped when the host changes", not other.has_header("Authorization"), other.header_items())
+    check("redirect: token kept on the same host", same.get_header("Authorization") == "Bearer secret")
+
+
 def test_dependency_split(d, hf_dir, tok):
     """Each stage must run with the other stage's library absent (not just import)."""
     hf_json, ol_json = os.path.join(d, "hf.json"), os.path.join(d, "ol.json")
@@ -249,6 +259,7 @@ def unit():
         os.mkdir(hf_dir)
         hf = test_render_hf(hf_dir)
         test_render_ollama()
+        test_redirect_drops_token()
         tok = test_compare(d, hf)
         test_dependency_split(d, hf_dir, tok)
         test_cli(d, hf_dir)
@@ -288,21 +299,28 @@ def golden_render(results, cache):
 
 
 def golden_compare(results, cache):
+    with open(os.path.join(HERE, "cases.json"), encoding="utf-8") as f:
+        cases = {c["id"]: c for c in op.load_cases(json.load(f))}
     bad = 0
     for m, snap in _golden_models(results, cache):
-        tok = os.path.join(snap, "tokenizer.json")
+        tok = op.load_tokenizer(os.path.join(snap, "tokenizer.json"))[0]
+        meta = m.get("hf_meta") or {}
         n = total = 0
         for c in m["cases"]:
             if "hf_text" not in c:
                 continue
             total += 1
-            got = op.token_diff(op.load_tokenizer(tok)[0], c["hf_text"], c["ollama_text"])
-            if (got["hf_tokens"], got["ollama_tokens"], got["first_diff_index"]) != (c["hf_tokens"], c["ollama_tokens"], c["first_diff_index"]):
+            got = op.token_diff(tok, c["hf_text"], c["ollama_text"])
+            case = cases[c["case"]]
+            cats, _ = op.classify(c["hf_text"], c["ollama_text"], case["messages"][0]["content"],
+                                  op.tool_markers(case["tools"]), meta.get("bos"), meta.get("eos"))
+            g = (got["hf_tokens"], got["ollama_tokens"], got["first_diff_index"], cats)
+            w = (c["hf_tokens"], c["ollama_tokens"], c["first_diff_index"], c["categories"])
+            if g != w:
                 n += 1
-                print("     %s think=%s got %s want %s" % (c["case"], c["think"], (got["hf_tokens"], got["ollama_tokens"], got["first_diff_index"]),
-                                                     (c["hf_tokens"], c["ollama_tokens"], c["first_diff_index"])))
+                print("     %s think=%s got %s want %s" % (c["case"], c["think"], g, w))
         bad += n
-        print("%-4s %-40s %d/%d token counts + first diff equal" % ("ok" if not n else "FAIL", m["hf"], total - n, total))
+        print("%-4s %-40s %d/%d token counts + first diff + categories equal" % ("ok" if not n else "FAIL", m["hf"], total - n, total))
     return 1 if bad else 0
 
 

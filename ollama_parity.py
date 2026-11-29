@@ -15,7 +15,7 @@ visible here. Categories are heuristics; no cause is asserted and no fix is prop
   python ollama_parity.py render-ollama --model qwen3:0.6b --think false --think true --out ol.json
   python ollama_parity.py compare hf.json ol.json --out result.json
 """
-import argparse, difflib, hashlib, json, os, re, sys, urllib.error, urllib.request
+import argparse, difflib, hashlib, json, os, re, sys, urllib.error, urllib.parse, urllib.request
 
 VERSION = "0.1.0"
 SCHEMA_CASES = "ollama-parity.cases/0.1"
@@ -99,10 +99,21 @@ def fetch(source, filename, revision=None, token=None):
         raise
 
 
+class NoAuthAcrossHosts(urllib.request.HTTPRedirectHandler):
+    """urllib copies every header (Authorization too) onto a redirect to another host;
+    the Hub redirects file downloads to a CDN. Drop the token when the host changes."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new is not None and urllib.parse.urlsplit(newurl).netloc != urllib.parse.urlsplit(req.full_url).netloc:
+            new.remove_header("Authorization")
+        return new
+
+
 def _get(url, token=None):
     token = token or os.environ.get("HF_TOKEN")
     req = urllib.request.Request(url, headers={"Authorization": "Bearer " + token} if token else {})
-    with urllib.request.urlopen(req, timeout=60) as r:
+    with urllib.request.build_opener(NoAuthAcrossHosts).open(req, timeout=60) as r:
         return r.read()
 
 
