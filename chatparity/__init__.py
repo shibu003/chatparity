@@ -486,6 +486,25 @@ def compare(hf_render, ollama_render, tokenizer_source, revision=None, token=Non
             "tokenizer_source": source_label(tokenizer_source), "tokenizer_sha256": tok_sha, "cases": out}
 
 
+def check(dump, tag, client, tokenizer_source, revision=None, token=None):
+    """compare() with the HF side taken from a trainer's parity_dump.json (dump_helper)."""
+    from .dump_helper import SCHEMA_DUMP
+    if dump.get("schema") != SCHEMA_DUMP:
+        raise ValueError("expected a dump file with schema %r" % SCHEMA_DUMP)
+    tok = load_tokenizer(tokenizer_source, revision, token)[0]
+    if tok.encode(dump["train_prefix_text"], add_special_tokens=False).ids != dump["train_prefix_ids"]:
+        raise ValueError("this tokenizer does not turn the dumped text back into the trainer's ids")
+    cases = load_cases({"schema": SCHEMA_CASES, "cases": [{"id": "dump", "messages": dump["messages"], "tools": dump["tools"]}]})
+    ol = render_ollama(cases, tag, client, thinks=[dump["think"]])
+    user = [m.get("content") for m in dump["messages"] if m.get("role") == "user"]
+    hf = {"schema": SCHEMA_RENDER, "cases_sha256": ol["cases_sha256"],
+          "hf": {"source": source_label(dump["model_id"]), "trainer": dump["trainer"],
+                 "bos_token": dump["bos_token"], "eos_token": dump["eos_token"]},
+          "jobs": [{"case": "dump", "flags": ol["jobs"][0]["flags"], "text": dump["train_prefix_text"],
+                    "user_text": user[-1] if user else "", "tool_markers": tool_markers(dump["tools"])}]}
+    return compare(hf, ol, tokenizer_source, revision, token)
+
+
 def substantive(result, strict=False):
     return sorted({c for r in result["cases"] for c in r["categories"] if c in (STRICT if strict else SUBSTANTIVE)})
 
@@ -517,14 +536,26 @@ def main(argv=None):
     p.add_argument("--revision")
     p.add_argument("--out", required=True)
     p.add_argument("--strict", action="store_true", help="also exit 1 on json_key_order, whitespace, bos_eos, dynamic_content")
+    p = sub.add_parser("check", help="compare a trainer's parity_dump.json with Ollama")
+    p.add_argument("dump")
+    p.add_argument("--model", required=True, help="Ollama tag already present locally")
+    p.add_argument("--tokenizer", help="tokenizer.json, a dir holding it, or a Hub repo id (default: the dump's model_id)")
+    p.add_argument("--ollama-url", default="http://localhost:11434")
+    p.add_argument("--timeout", type=int, default=600)
+    p.add_argument("--out", required=True)
+    p.add_argument("--strict", action="store_true", help="also exit 1 on json_key_order, whitespace, bos_eos, dynamic_content")
     a = ap.parse_args(argv)
 
-    if a.cmd == "compare":
-        hf, ol = json.load(open(a.hf_render, encoding="utf-8")), json.load(open(a.ollama_render, encoding="utf-8"))
-        src = a.tokenizer or hf["hf"]["source"]
-        if src.startswith("local:"):
-            ap.error("the HF render came from a local dir; pass --tokenizer")
-        res = compare(hf, ol, src, a.revision or (None if a.tokenizer else hf["hf"].get("revision")))
+    if a.cmd in ("compare", "check"):
+        if a.cmd == "check":
+            dump = json.load(open(a.dump, encoding="utf-8"))
+            res = check(dump, a.model, Ollama(a.ollama_url, a.timeout), a.tokenizer or dump["model_id"])
+        else:
+            hf, ol = json.load(open(a.hf_render, encoding="utf-8")), json.load(open(a.ollama_render, encoding="utf-8"))
+            src = a.tokenizer or hf["hf"]["source"]
+            if src.startswith("local:"):
+                ap.error("the HF render came from a local dir; pass --tokenizer")
+            res = compare(hf, ol, src, a.revision or (None if a.tokenizer else hf["hf"].get("revision")))
         _dump(res, a.out)
         for r in res["cases"]:
             n = " (%s vs %s tokens)" % (r["hf_tokens"], r["ollama_tokens"]) if "hf_tokens" in r and r["categories"] != ["match"] else ""

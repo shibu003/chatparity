@@ -365,6 +365,56 @@ def test_no_cache():
     assert (first, second) == ("render 1", "render 2")
 
 
+def test_dump_and_check():
+    """dump_helper reads what the trainer's own dataloader yields; `check` compares it with Ollama."""
+    from chatparity import dump_helper
+
+    class Tok:  # ids are the WordLevel ids of TOKENIZER
+        bos_token, eos_token, name_or_path = "<s>", None, "local-tok"
+
+        def decode(self, ids, skip_special_tokens=False):
+            return " ".join({1: "<s>", 2: "hello", 3: "world"}[i] for i in ids)
+
+    class Trainer:
+        processing_class = Tok()
+
+        def __init__(self, labels):
+            self.labels = labels
+
+        def get_train_dataloader(self):  # left padding is dropped by attention_mask
+            return [{"input_ids": [[0, 1, 2, 3]], "attention_mask": [[0, 1, 1, 1]], "labels": [self.labels]}]
+
+    class Same(FakeOllama):
+        def call(self, path, body=None):
+            if path == "/api/chat":
+                return {"_debug_info": {"rendered_template": self.text}}
+            return super().call(path, body)
+
+    msgs = [{"role": "user", "content": "hello"}]
+    with tempfile.TemporaryDirectory() as d:
+        path = os.path.join(d, "parity_dump.json")
+        dump_helper.dump(Trainer([-100, -100, -100, 3]), msgs, path)
+        got = json.load(open(path))
+        assert got["train_prefix_ids"] == [1, 2] and got["train_prefix_text"] == "<s> hello", got
+        try:
+            dump_helper.dump(Trainer([-100] * 4), msgs, path)
+            raise AssertionError("a sample with no trained token must be refused")
+        except ValueError:
+            pass
+        write(d, "tokenizer.json", TOKENIZER)
+        fake = Same()
+        for text, want in (("<s> hello", ["match"]), (" hello", ["bos_eos"]), ("<s> world", ["content_diff"])):
+            fake.text = text
+            res = op.check(got, "m:1", fake, os.path.join(d, "tokenizer.json"))
+            cats = res["cases"][0]["categories"]
+            assert (cats == want) if want != ["content_diff"] else set(cats) & op.SUBSTANTIVE, (text, cats)
+        try:
+            op.check(dict(got, train_prefix_ids=[2]), "m:1", fake, os.path.join(d, "tokenizer.json"))
+            raise AssertionError("ids that this tokenizer does not produce from the text must be refused")
+        except ValueError:
+            pass
+
+
 def test_unit():
     """The older checks, which print one line each."""
     del fails[:]
@@ -388,7 +438,7 @@ def unit():
         t_cli(d, hf_dir)
         t_entry_point()
     for f in (test_json_key_order, test_special_token_outside_leading_bos_is_substantive,
-              test_diff_spans_are_whole_tokens, test_no_cache):
+              test_diff_spans_are_whole_tokens, test_no_cache, test_dump_and_check):
         try:
             f()
             check(f.__name__, True)
