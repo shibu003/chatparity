@@ -1,0 +1,1228 @@
+{
+ "ollama": {
+  "tag": "qwen3:0.6b",
+  "version": "0.40.19",
+  "digest": "7df6b6e09427a769808717c0a93cadc4ae99ed4eb8bf5ca557c90846becea435",
+  "template_sha256": "ae370d884f108d16e7cc8fd5259ebc5773a0afa6e078b11f4ed7e39a27e0dfc4",
+  "capabilities": [
+   "completion",
+   "tools",
+   "thinking"
+  ],
+  "renderer": null,
+  "parser": null
+ },
+ "options": {
+  "temperature": 0,
+  "seed": 42,
+  "num_predict": 256
+ },
+ "runs": 3,
+ "questions": {
+  "tokyo": "東京の天気を教えて",
+  "osaka": "大阪の現在の気温を調べて",
+  "sapporo": "札幌に傘は必要？天気を確認して"
+ },
+ "tools": [
+  {
+   "type": "function",
+   "function": {
+    "name": "get_weather",
+    "description": "Get the current weather for a city.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "city": {
+       "type": "string",
+       "description": "City name"
+      }
+     },
+     "required": [
+      "city"
+     ]
+    }
+   }
+  }
+ ],
+ "results": [
+  {
+   "question": "tokyo",
+   "condition": "A",
+   "runs": [
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "qwen3:0.6b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "東京の天気を教えて"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      },
+      "think": false
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:36:56.619549Z",
+      "message": {
+       "role": "assistant",
+       "content": "東京の天気は、現在の時間帯で確認できます。東京は朝から寒いですが、夜間は少し暑くても良いです。具体的な天気情報は、以下のAPIを参照してください。"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 2871517454,
+      "load_duration": 3288034,
+      "prompt_eval_count": 150,
+      "prompt_eval_cached_count": 0,
+      "prompt_eval_duration": 1160208000,
+      "eval_count": 49,
+      "eval_duration": 1679075000
+     },
+     "text": "東京の天気は、現在の時間帯で確認できます。東京は朝から寒いですが、夜間は少し暑くても良いです。具体的な天気情報は、以下のAPIを参照してください。",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "qwen3:0.6b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "東京の天気を教えて"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      },
+      "think": false
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:36:58.81622Z",
+      "message": {
+       "role": "assistant",
+       "content": "東京の天気は、現在の時間帯で確認できます。東京は東京都市圈であり、天気予報は通常、東京都市圈の地域で表示されます。具体的な地域を選んで、天気予報を確認できます。"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 2193058143,
+      "load_duration": 15415051,
+      "prompt_eval_count": 150,
+      "prompt_eval_cached_count": 149,
+      "prompt_eval_duration": 30972000,
+      "eval_count": 57,
+      "eval_duration": 2137887000
+     },
+     "text": "東京の天気は、現在の時間帯で確認できます。東京は東京都市圈であり、天気予報は通常、東京都市圈の地域で表示されます。具体的な地域を選んで、天気予報を確認できます。",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "qwen3:0.6b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "東京の天気を教えて"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      },
+      "think": false
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:37:01.00955Z",
+      "message": {
+       "role": "assistant",
+       "content": "東京の天気は、現在の時間帯で確認できます。東京は東京都市圈であり、天気予報は通常、東京都市圈の地域で表示されます。具体的な地域を選んで、天気予報を確認できます。"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 2189860178,
+      "load_duration": 5042833,
+      "prompt_eval_count": 150,
+      "prompt_eval_cached_count": 149,
+      "prompt_eval_duration": 35789000,
+      "eval_count": 57,
+      "eval_duration": 2140815999
+     },
+     "text": "東京の天気は、現在の時間帯で確認できます。東京は東京都市圈であり、天気予報は通常、東京都市圈の地域で表示されます。具体的な地域を選んで、天気予報を確認できます。",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    }
+   ]
+  },
+  {
+   "question": "tokyo",
+   "condition": "B",
+   "runs": [
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}}, \"required\": [\"city\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\n東京の天気を教えて<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:37:04.414499Z",
+      "response": "東京の天気は、現在の時間帯で確認できます。  \n东京では朝の朝早く、朝の朝が寒いです。  \n夕暮れは、朝の朝が寒いです。  \n夕暮れは、朝の朝が寒いです。",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 3400399494,
+      "load_duration": 7709520,
+      "prompt_eval_count": 166,
+      "prompt_eval_cached_count": 2,
+      "prompt_eval_duration": 1170882000,
+      "eval_count": 61,
+      "eval_duration": 2183436000
+     },
+     "text": "東京の天気は、現在の時間帯で確認できます。  \n东京では朝の朝早く、朝の朝が寒いです。  \n夕暮れは、朝の朝が寒いです。  \n夕暮れは、朝の朝が寒いです。",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}}, \"required\": [\"city\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\n東京の天気を教えて<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:37:06.367165Z",
+      "response": "東京の天気は、現在の時間帯で確認できます。東京は朝から寒いですが、夜間は暖かいです。具体的な天気情報は、以下のAPIを使用して確認できます。",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 1949499432,
+      "load_duration": 5415793,
+      "prompt_eval_count": 166,
+      "prompt_eval_cached_count": 165,
+      "prompt_eval_duration": 32374000,
+      "eval_count": 47,
+      "eval_duration": 1907320000
+     },
+     "text": "東京の天気は、現在の時間帯で確認できます。東京は朝から寒いですが、夜間は暖かいです。具体的な天気情報は、以下のAPIを使用して確認できます。",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}}, \"required\": [\"city\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\n東京の天気を教えて<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:37:08.447953Z",
+      "response": "東京の天気は、現在の時間帯で確認できます。東京は朝から寒いですが、夜間は暖かいです。具体的な天気情報は、以下のAPIを使用して確認できます。",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 2077063307,
+      "load_duration": 10875703,
+      "prompt_eval_count": 166,
+      "prompt_eval_cached_count": 165,
+      "prompt_eval_duration": 31424000,
+      "eval_count": 47,
+      "eval_duration": 2030035000
+     },
+     "text": "東京の天気は、現在の時間帯で確認できます。東京は朝から寒いですが、夜間は暖かいです。具体的な天気情報は、以下のAPIを使用して確認できます。",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    }
+   ]
+  },
+  {
+   "question": "tokyo",
+   "condition": "C",
+   "runs": [
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {get_weather Get the current weather for a city. {object <nil> <nil> [city] {\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\n東京の天気を教えて /no_think<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:37:11.050922Z",
+      "response": "東京の天気は、現在の時間帯で確認できます。東京は東京都市圈であり、天気予報は通常、東京都市圈の地域で表示されます。具体的な地域を選んで、天気予報を確認できます。",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 2597414218,
+      "load_duration": 7061650,
+      "prompt_eval_count": 150,
+      "prompt_eval_cached_count": 149,
+      "prompt_eval_duration": 28459000,
+      "eval_count": 57,
+      "eval_duration": 2511003000
+     },
+     "text": "東京の天気は、現在の時間帯で確認できます。東京は東京都市圈であり、天気予報は通常、東京都市圈の地域で表示されます。具体的な地域を選んで、天気予報を確認できます。",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {get_weather Get the current weather for a city. {object <nil> <nil> [city] {\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\n東京の天気を教えて /no_think<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:37:13.810743Z",
+      "response": "東京の天気は、現在の時間帯で確認できます。東京は東京都市圈であり、天気予報は通常、東京都市圈の地域で表示されます。具体的な地域を選んで、天気予報を確認できます。",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 2756046637,
+      "load_duration": 6028878,
+      "prompt_eval_count": 150,
+      "prompt_eval_cached_count": 149,
+      "prompt_eval_duration": 37978000,
+      "eval_count": 57,
+      "eval_duration": 2706055000
+     },
+     "text": "東京の天気は、現在の時間帯で確認できます。東京は東京都市圈であり、天気予報は通常、東京都市圈の地域で表示されます。具体的な地域を選んで、天気予報を確認できます。",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {get_weather Get the current weather for a city. {object <nil> <nil> [city] {\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\n東京の天気を教えて /no_think<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:37:16.542744Z",
+      "response": "東京の天気は、現在の時間帯で確認できます。東京は東京都市圈であり、天気予報は通常、東京都市圈の地域で表示されます。具体的な地域を選んで、天気予報を確認できます。",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 2727698201,
+      "load_duration": 10912294,
+      "prompt_eval_count": 150,
+      "prompt_eval_cached_count": 149,
+      "prompt_eval_duration": 39913000,
+      "eval_count": 57,
+      "eval_duration": 2670564000
+     },
+     "text": "東京の天気は、現在の時間帯で確認できます。東京は東京都市圈であり、天気予報は通常、東京都市圈の地域で表示されます。具体的な地域を選んで、天気予報を確認できます。",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    }
+   ]
+  },
+  {
+   "question": "osaka",
+   "condition": "A",
+   "runs": [
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "qwen3:0.6b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "大阪の現在の気温を調べて"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      },
+      "think": false
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:37:17.999969Z",
+      "message": {
+       "role": "assistant",
+       "content": "大阪の現在の気温は、現在の時間帯で確認できます。気温は、現在の時間帯で確認できます。"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 1450997160,
+      "load_duration": 7603794,
+      "prompt_eval_count": 152,
+      "prompt_eval_cached_count": 130,
+      "prompt_eval_duration": 251516000,
+      "eval_count": 31,
+      "eval_duration": 1183982000
+     },
+     "text": "大阪の現在の気温は、現在の時間帯で確認できます。気温は、現在の時間帯で確認できます。",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "qwen3:0.6b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "大阪の現在の気温を調べて"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      },
+      "think": false
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:37:19.456989Z",
+      "message": {
+       "role": "assistant",
+       "content": "大阪の現在の気温は、現在の時間帯で確認できます。気温は、現在の時間帯（朝から）で表示されます。"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 1453388566,
+      "load_duration": 8114676,
+      "prompt_eval_count": 152,
+      "prompt_eval_cached_count": 151,
+      "prompt_eval_duration": 37445000,
+      "eval_count": 35,
+      "eval_duration": 1399396000
+     },
+     "text": "大阪の現在の気温は、現在の時間帯で確認できます。気温は、現在の時間帯（朝から）で表示されます。",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "qwen3:0.6b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "大阪の現在の気温を調べて"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      },
+      "think": false
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:37:20.967631Z",
+      "message": {
+       "role": "assistant",
+       "content": "大阪の現在の気温は、現在の時間帯で確認できます。気温は、現在の時間帯（朝から）で表示されます。"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 1505173365,
+      "load_duration": 7461601,
+      "prompt_eval_count": 152,
+      "prompt_eval_cached_count": 151,
+      "prompt_eval_duration": 36649000,
+      "eval_count": 35,
+      "eval_duration": 1452421000
+     },
+     "text": "大阪の現在の気温は、現在の時間帯で確認できます。気温は、現在の時間帯（朝から）で表示されます。",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    }
+   ]
+  },
+  {
+   "question": "osaka",
+   "condition": "B",
+   "runs": [
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}}, \"required\": [\"city\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\n大阪の現在の気温を調べて<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:37:25.256633Z",
+      "response": "大阪の現在の気温は、現在の時間帯で確認できます。気温は、大阪の気温データを確認するためには、以下のAPIを使用できます。  \nAPIの詳細は、以下のURLで確認できます。  \nhttps://api.weatherapi.com/v3/weatherdata.json?query=city%3D大阪\n\nAPIを呼び出すには、以下のJSONオブジェクトを記載します。  \n{\n  \"key\": \"your_api_key\",\n  \"city\": \"大阪\"\n}",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 4283855334,
+      "load_duration": 6963728,
+      "prompt_eval_count": 168,
+      "prompt_eval_cached_count": 150,
+      "prompt_eval_duration": 204986000,
+      "eval_count": 107,
+      "eval_duration": 4043998000
+     },
+     "text": "大阪の現在の気温は、現在の時間帯で確認できます。気温は、大阪の気温データを確認するためには、以下のAPIを使用できます。  \nAPIの詳細は、以下のURLで確認できます。  \nhttps://api.weatherapi.com/v3/weatherdata.json?query=city%3D大阪\n\nAPIを呼び出すには、以下のJSONオブジェクトを記載します。  \n{\n  \"key\": \"your_api_key\",\n  \"city\": \"大阪\"\n}",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}}, \"required\": [\"city\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\n大阪の現在の気温を調べて<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:37:28.873131Z",
+      "response": "大阪の現在の気温は、現在の時間帯で確認できます。気温は、大阪の気温データを確認するためには、以下のAPIを使用できます。  \nAPIの使用方法は、以下のURLを参照してください：  \nhttps://api.weatherapi.com/v3/weatherdata.json?query=city%3D大阪  \n\nこのAPIを呼び出すことで、大阪の現在の気温を確認できます。",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 3613176683,
+      "load_duration": 5898448,
+      "prompt_eval_count": 168,
+      "prompt_eval_cached_count": 167,
+      "prompt_eval_duration": 31137000,
+      "eval_count": 89,
+      "eval_duration": 3571029000
+     },
+     "text": "大阪の現在の気温は、現在の時間帯で確認できます。気温は、大阪の気温データを確認するためには、以下のAPIを使用できます。  \nAPIの使用方法は、以下のURLを参照してください：  \nhttps://api.weatherapi.com/v3/weatherdata.json?query=city%3D大阪  \n\nこのAPIを呼び出すことで、大阪の現在の気温を確認できます。",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}}, \"required\": [\"city\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\n大阪の現在の気温を調べて<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:37:32.231221Z",
+      "response": "大阪の現在の気温は、現在の時間帯で確認できます。気温は、大阪の気温データを確認するためには、以下のAPIを使用できます。  \nAPIの使用方法は、以下のURLを参照してください：  \nhttps://api.weatherapi.com/v3/weatherdata.json?query=city%3D大阪  \n\nこのAPIを呼び出すことで、大阪の現在の気温を確認できます。",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 3354398749,
+      "load_duration": 5885158,
+      "prompt_eval_count": 168,
+      "prompt_eval_cached_count": 167,
+      "prompt_eval_duration": 45563000,
+      "eval_count": 89,
+      "eval_duration": 3297772000
+     },
+     "text": "大阪の現在の気温は、現在の時間帯で確認できます。気温は、大阪の気温データを確認するためには、以下のAPIを使用できます。  \nAPIの使用方法は、以下のURLを参照してください：  \nhttps://api.weatherapi.com/v3/weatherdata.json?query=city%3D大阪  \n\nこのAPIを呼び出すことで、大阪の現在の気温を確認できます。",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    }
+   ]
+  },
+  {
+   "question": "osaka",
+   "condition": "C",
+   "runs": [
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {get_weather Get the current weather for a city. {object <nil> <nil> [city] {\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\n大阪の現在の気温を調べて /no_think<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:37:33.528375Z",
+      "response": "大阪の現在の気温は、現在の時間帯で確認できます。気温は、現在の時間帯（朝から）で表示されます。",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 1291865117,
+      "load_duration": 5304571,
+      "prompt_eval_count": 152,
+      "prompt_eval_cached_count": 151,
+      "prompt_eval_duration": 24599000,
+      "eval_count": 35,
+      "eval_duration": 1213099000
+     },
+     "text": "大阪の現在の気温は、現在の時間帯で確認できます。気温は、現在の時間帯（朝から）で表示されます。",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {get_weather Get the current weather for a city. {object <nil> <nil> [city] {\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\n大阪の現在の気温を調べて /no_think<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:37:34.918778Z",
+      "response": "大阪の現在の気温は、現在の時間帯で確認できます。気温は、現在の時間帯（朝から）で表示されます。",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 1386666561,
+      "load_duration": 9068430,
+      "prompt_eval_count": 152,
+      "prompt_eval_cached_count": 151,
+      "prompt_eval_duration": 31762000,
+      "eval_count": 35,
+      "eval_duration": 1340230000
+     },
+     "text": "大阪の現在の気温は、現在の時間帯で確認できます。気温は、現在の時間帯（朝から）で表示されます。",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {get_weather Get the current weather for a city. {object <nil> <nil> [city] {\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\n大阪の現在の気温を調べて /no_think<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:37:36.532371Z",
+      "response": "大阪の現在の気温は、現在の時間帯で確認できます。気温は、現在の時間帯（朝から）で表示されます。",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 1610022124,
+      "load_duration": 6663071,
+      "prompt_eval_count": 152,
+      "prompt_eval_cached_count": 151,
+      "prompt_eval_duration": 36104000,
+      "eval_count": 35,
+      "eval_duration": 1562132000
+     },
+     "text": "大阪の現在の気温は、現在の時間帯で確認できます。気温は、現在の時間帯（朝から）で表示されます。",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    }
+   ]
+  },
+  {
+   "question": "sapporo",
+   "condition": "A",
+   "runs": [
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "qwen3:0.6b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "札幌に傘は必要？天気を確認して"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      },
+      "think": false
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:37:39.630504Z",
+      "message": {
+       "role": "assistant",
+       "content": "札幌の天気情報を確認できます。札幌の現在の気温は15度と予測しています。札幌は東京より東に位置するため、朝から寒いですが、夜は比較的良いです。札幌の天気情報を確認できます。"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 3092189923,
+      "load_duration": 7172002,
+      "prompt_eval_count": 156,
+      "prompt_eval_cached_count": 130,
+      "prompt_eval_duration": 284065000,
+      "eval_count": 60,
+      "eval_duration": 2792511000
+     },
+     "text": "札幌の天気情報を確認できます。札幌の現在の気温は15度と予測しています。札幌は東京より東に位置するため、朝から寒いですが、夜は比較的良いです。札幌の天気情報を確認できます。",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "qwen3:0.6b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "札幌に傘は必要？天気を確認して"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      },
+      "think": false
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:37:44.311279Z",
+      "message": {
+       "role": "assistant",
+       "content": "札幌の天気情報を確認できます。札幌の気温は15度と、湿度は65%です。札幌は東京より東に位置するため、朝から夜間は比較的寒いですが、朝の気温は比較的上昇しています。札幌は東京より東に位置するため、朝から夜間は比較的寒いですが、朝の気温は比較的上昇しています。"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 4676980665,
+      "load_duration": 10593414,
+      "prompt_eval_count": 156,
+      "prompt_eval_cached_count": 155,
+      "prompt_eval_duration": 38577000,
+      "eval_count": 96,
+      "eval_duration": 4617546000
+     },
+     "text": "札幌の天気情報を確認できます。札幌の気温は15度と、湿度は65%です。札幌は東京より東に位置するため、朝から夜間は比較的寒いですが、朝の気温は比較的上昇しています。札幌は東京より東に位置するため、朝から夜間は比較的寒いですが、朝の気温は比較的上昇しています。",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/chat",
+     "request": {
+      "model": "qwen3:0.6b",
+      "messages": [
+       {
+        "role": "user",
+        "content": "札幌に傘は必要？天気を確認して"
+       }
+      ],
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "description": "Get the current weather for a city.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "city": {
+            "type": "string",
+            "description": "City name"
+           }
+          },
+          "required": [
+           "city"
+          ]
+         }
+        }
+       }
+      ],
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      },
+      "think": false
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:37:48.345439Z",
+      "message": {
+       "role": "assistant",
+       "content": "札幌の天気情報を確認できます。札幌の気温は15度と、湿度は65%です。札幌は東京より東に位置するため、朝から夜間は比較的寒いですが、朝の気温は比較的上昇しています。札幌は東京より東に位置するため、朝から夜間は比較的寒いですが、朝の気温は比較的上昇しています。"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 4030514451,
+      "load_duration": 6815188,
+      "prompt_eval_count": 156,
+      "prompt_eval_cached_count": 155,
+      "prompt_eval_duration": 42283000,
+      "eval_count": 96,
+      "eval_duration": 3971936000
+     },
+     "text": "札幌の天気情報を確認できます。札幌の気温は15度と、湿度は65%です。札幌は東京より東に位置するため、朝から夜間は比較的寒いですが、朝の気温は比較的上昇しています。札幌は東京より東に位置するため、朝から夜間は比較的寒いですが、朝の気温は比較的上昇しています。",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    }
+   ]
+  },
+  {
+   "question": "sapporo",
+   "condition": "B",
+   "runs": [
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}}, \"required\": [\"city\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\n札幌に傘は必要？天気を確認して<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:37:49.50694Z",
+      "response": "札幌の天気は晴れています。札幌に傘は必要ありません。",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 1155752713,
+      "load_duration": 8680736,
+      "prompt_eval_count": 172,
+      "prompt_eval_cached_count": 150,
+      "prompt_eval_duration": 227261000,
+      "eval_count": 20,
+      "eval_duration": 856862000
+     },
+     "text": "札幌の天気は晴れています。札幌に傘は必要ありません。",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}}, \"required\": [\"city\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\n札幌に傘は必要？天気を確認して<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:37:50.965392Z",
+      "response": "札幌の天気は寒いです。傘を置くことは寒い天気に適した過ごし方です。",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 1454647160,
+      "load_duration": 7892324,
+      "prompt_eval_count": 172,
+      "prompt_eval_cached_count": 171,
+      "prompt_eval_duration": 44217000,
+      "eval_count": 29,
+      "eval_duration": 1394111000
+     },
+     "text": "札幌の天気は寒いです。傘を置くことは寒い天気に適した過ごし方です。",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}}, \"required\": [\"city\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\n札幌に傘は必要？天気を確認して<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:37:52.469955Z",
+      "response": "札幌の天気は寒いです。傘を置くことは寒い天気に適した過ごし方です。",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 1501056153,
+      "load_duration": 7380391,
+      "prompt_eval_count": 172,
+      "prompt_eval_cached_count": 171,
+      "prompt_eval_duration": 42998000,
+      "eval_count": 29,
+      "eval_duration": 1444922000
+     },
+     "text": "札幌の天気は寒いです。傘を置くことは寒い天気に適した過ごし方です。",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    }
+   ]
+  },
+  {
+   "question": "sapporo",
+   "condition": "C",
+   "runs": [
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {get_weather Get the current weather for a city. {object <nil> <nil> [city] {\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\n札幌に傘は必要？天気を確認して /no_think<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:37:57.25161Z",
+      "response": "札幌の天気情報を確認できます。札幌の気温は15度と、湿度は65%です。札幌は東京より東に位置するため、朝から夜間は比較的寒いですが、朝の気温は比較的上昇しています。札幌は東京より東に位置するため、朝から夜間は比較的寒いですが、朝の気温は比較的上昇しています。",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 4773257553,
+      "load_duration": 14417758,
+      "prompt_eval_count": 156,
+      "prompt_eval_cached_count": 155,
+      "prompt_eval_duration": 44315000,
+      "eval_count": 96,
+      "eval_duration": 4680112000
+     },
+     "text": "札幌の天気情報を確認できます。札幌の気温は15度と、湿度は65%です。札幌は東京より東に位置するため、朝から夜間は比較的寒いですが、朝の気温は比較的上昇しています。札幌は東京より東に位置するため、朝から夜間は比較的寒いですが、朝の気温は比較的上昇しています。",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {get_weather Get the current weather for a city. {object <nil> <nil> [city] {\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\n札幌に傘は必要？天気を確認して /no_think<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:38:01.232269Z",
+      "response": "札幌の天気情報を確認できます。札幌の気温は15度と、湿度は65%です。札幌は東京より東に位置するため、朝から夜間は比較的寒いですが、朝の気温は比較的上昇しています。札幌は東京より東に位置するため、朝から夜間は比較的寒いですが、朝の気温は比較的上昇しています。",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 3977502098,
+      "load_duration": 5480504,
+      "prompt_eval_count": 156,
+      "prompt_eval_cached_count": 155,
+      "prompt_eval_duration": 35745000,
+      "eval_count": 96,
+      "eval_duration": 3931532000
+     },
+     "text": "札幌の天気情報を確認できます。札幌の気温は15度と、湿度は65%です。札幌は東京より東に位置するため、朝から夜間は比較的寒いですが、朝の気温は比較的上昇しています。札幌は東京より東に位置するため、朝から夜間は比較的寒いですが、朝の気温は比較的上昇しています。",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    },
+    {
+     "path": "/api/generate",
+     "request": {
+      "model": "qwen3:0.6b",
+      "prompt": "<|im_start|>system\n\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {get_weather Get the current weather for a city. {object <nil> <nil> [city] {\"city\":{\"type\":\"string\",\"description\":\"City name\"}}}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\n札幌に傘は必要？天気を確認して /no_think<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "raw": true,
+      "stream": false,
+      "options": {
+       "temperature": 0,
+       "seed": 42,
+       "num_predict": 256
+      }
+     },
+     "response": {
+      "model": "qwen3:0.6b",
+      "created_at": "2026-11-29T04:38:05.288317Z",
+      "response": "札幌の天気情報を確認できます。札幌の気温は15度と、湿度は65%です。札幌は東京より東に位置するため、朝から夜間は比較的寒いですが、朝の気温は比較的上昇しています。札幌は東京より東に位置するため、朝から夜間は比較的寒いですが、朝の気温は比較的上昇しています。",
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 4052341092,
+      "load_duration": 6442340,
+      "prompt_eval_count": 156,
+      "prompt_eval_cached_count": 155,
+      "prompt_eval_duration": 38601000,
+      "eval_count": 96,
+      "eval_duration": 4001474000
+     },
+     "text": "札幌の天気情報を確認できます。札幌の気温は15度と、湿度は65%です。札幌は東京より東に位置するため、朝から夜間は比較的寒いですが、朝の気温は比較的上昇しています。札幌は東京より東に位置するため、朝から夜間は比較的寒いですが、朝の気温は比較的上昇しています。",
+     "tool_calls": null,
+     "prefix": "none",
+     "valid_call": false
+    }
+   ]
+  }
+ ]
+}

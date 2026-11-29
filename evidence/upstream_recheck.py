@@ -4,6 +4,7 @@
   python evidence/upstream_recheck.py hf granite|qwen3 SNAPSHOT_DIR  # needs transformers; condition B prompts
   python evidence/upstream_recheck.py render SURVEY.json        # Ollama, _debug_render_only, 1 model at a time
   python evidence/upstream_recheck.py raw granite|qwen3          # Ollama, real generation
+  python evidence/upstream_recheck.py tables                    # offline: markdown for the raw runs, this and 0.32.9
 
 SURVEY.json is the 0.32.9 survey result (parity_results_1128_all.json, not in this repository).
 Never pulls or deletes a model. Local paths are stripped from every saved response.
@@ -48,7 +49,7 @@ def detect(model, text):
     if model.startswith("granite"):
         if "get_weather" not in text:
             return "precondition_missing", text[:300]
-        hit = GRANITE_INSTRUCTION not in text or GRANITE_EARLY_CLOSE in text
+        hit = GRANITE_INSTRUCTION not in text  # <|end_of_text|> is reported separately (end_of_text_facts)
         return ("reproduced" if hit else "not_reproduced"), text.split("<|start_of_role|>tools")[0]
     if model.startswith("phi4"):
         m = PHI_CALL.search(text)
@@ -69,6 +70,12 @@ def detect(model, text):
         # the assistant history also names get_weather, so look for the definition's description
         return ("not_reproduced" if "Get the current weather for a city." in text else "reproduced"), text
     raise ValueError(model)
+
+
+def end_of_text_facts(text):
+    parts = text.split("<|end_of_text|>")
+    return {"instruction_present": GRANITE_INSTRUCTION in text, "end_of_text_count": len(parts) - 1,
+            "system_block": parts[0] + "<|end_of_text|>"}
 
 
 FIXES = {  # smallest edit of a 0.32.9 string that must flip the detector
@@ -207,6 +214,16 @@ def render(survey_path):
             rec["results"].append({"think": think, "state": state, "excerpt": excerpt, "excerpt_0_32_9": old_excerpt,
                                    "rendered_template": job.get("text"), "rendered_template_0_32_9": old,
                                    "identical": job.get("text") == old})
+            if tag.startswith("granite") and "text" in job:
+                facts = {"HF 3.1 template": end_of_text_facts(rows[(tag, think)]["hf_text"]),
+                         "Ollama 0.32.9": end_of_text_facts(old), "Ollama " + version: end_of_text_facts(job["text"])}
+                rec["results"][-1]["granite_facts"] = facts
+                detail += ["", "## granite: instruction and <|end_of_text|>, same input", "",
+                           "| string | `<|tool_call|>` instruction | `<|end_of_text|>` count | system block |", "|---|---|---|---|"]
+                detail[-2:-2] = ["`<|end_of_text|>` count is the same as HF's, so there is no extra one. The difference is its "
+                                 "position: Ollama closes the system block right after \"IBM.\", where HF continues with the instruction.", ""]
+                detail += ["| %s | %s | %d | `%s` |" % (k, v["instruction_present"], v["end_of_text_count"],
+                           v["system_block"].replace("\n", "\\n").replace("|", "\\|")) for k, v in facts.items()]
             md.append("| %s | %s | %s | %s -> %s | reproduced | %s | %s |" % (
                 tag, case_id, think, old_meta[tag]["digest"], digest[:12], state, "yes" if job.get("text") == old else "no"))
             detail += ["", "## %s think=%s" % (tag, think), "", "0.32.9:", "```", old_excerpt, "```", version + ":", "```", excerpt, "```"]
@@ -229,11 +246,15 @@ def raw(key):
     own = {j["case"]: j["text"] for j in got["jobs"]}
     out = {"ollama": got["ollama"], "options": OPTIONS, "runs": RUNS, "questions": QUESTIONS, "tools": TOOLS, "results": []}
     name = os.path.join(HERE, "upstream_recheck_%s_%s_raw_%s" % (version, key, DATE))
-    md = ["# %s on Ollama %s, think=%s, %s, %d runs each" % (tag, version, think, json.dumps(OPTIONS), RUNS), "",
-          "A = /api/chat with tools; B = HF template string, raw; C = Ollama's rendered string, raw.", "",
-          "| question | cond | distinct outputs | prefix | valid call | parsed tool_calls | output (run 1) |", "|---|---|---|---|---|---|---|"]
+    if os.path.exists(name + ".json"):  # resume: a run cut off by the 300 s lane keeps its finished cells
+        old = json.load(open(name + ".json", encoding="utf-8"))
+        assert (old["ollama"], old["options"], old["questions"]) == (out["ollama"], OPTIONS, QUESTIONS), "stale file"
+        out = old
+    done = {(x["question"], x["condition"]) for x in out["results"] if len(x["runs"]) == RUNS}
     for qid, question in QUESTIONS.items():
         for cond in ("A", "B", "C"):
+            if (qid, cond) in done:
+                continue
             runs = []
             for _ in range(RUNS):
                 if cond == "A":
@@ -248,18 +269,64 @@ def raw(key):
                 text = (r.get("message") or {}).get("content") if cond == "A" else r.get("response")
                 calls = (r.get("message") or {}).get("tool_calls")
                 runs.append(dict(client.log[-1], text=text, tool_calls=calls, **judge(text)))
-            first = runs[0]
-            distinct = len({(x["text"], json.dumps([c["function"]["arguments"] for c in x["tool_calls"] or []])) for x in runs})
             out["results"].append({"question": qid, "condition": cond, "runs": runs})
-            md.append("| %s | %s | %d | %s | %s | %s | `%s` |" % (
-                qid, cond, distinct, first["prefix"], first["valid_call"],
-                json.dumps([c["function"] for c in first["tool_calls"]], ensure_ascii=False) if first["tool_calls"] else "none",
-                (first["text"] or "")[:200].replace("\n", "\\n").replace("|", "\\|")))
-            print(md[-1], flush=True)
             save(name + ".json", out)
-    with open(name + ".md", "w", encoding="utf-8") as f:
-        f.write("\n".join(md) + "\n")
+            print(qid, cond, repr(runs[0]["text"])[:120], runs[0]["tool_calls"], flush=True)
+
+
+def cell(text):
+    return (text or "")[:200].replace("\n", "\\n").replace("|", "\\|")
+
+
+def table_rows(question, cond, runs):
+    """One line per distinct output, with the run numbers that produced it."""
+    seen = {}
+    for i, x in enumerate(runs, 1):
+        calls = [c["function"] for c in x.get("tool_calls") or []]
+        text = x["text"] if "text" in x else x.get("response", x.get("content"))
+        seen.setdefault((text or "", json.dumps(calls, ensure_ascii=False) if calls else "none"), []).append(i)
+    out = []
+    for (text, calls), nums in seen.items():
+        j = judge(text)
+        out.append("| %s | %s | %s | %s | %s | %s | %s | `%s` |" % (
+            question, cond, ",".join(map(str, nums)), j["prefix"], j["valid_call"],
+            "get_weather" in text, calls, cell(text)))
+    return out
+
+
+HEAD = ["| question | cond | runs | leading marker | output is a valid call | mentions get_weather | parsed tool_calls | output (first 200) |",
+        "|---|---|---|---|---|---|---|---|"]
+LEGEND = "A = /api/chat with tools; B = HF template string, raw; C = Ollama's rendered string, raw."
+
+
+def tables():
+    for key in RAW:
+        for fn in sorted(os.listdir(HERE)):
+            if not (fn.startswith("upstream_recheck_") and fn.endswith("_%s_raw_%s.json" % (key, DATE))):
+                continue
+            d = json.load(open(os.path.join(HERE, fn), encoding="utf-8"))
+            md = ["# %s on Ollama %s, think=%s, %s, %d runs each" % (
+                      d["ollama"]["tag"], d["ollama"]["version"], RAW[key]["think"], json.dumps(d["options"]), d["runs"]),
+                  "", LEGEND, "Questions: " + " / ".join("%s = %s" % kv for kv in d["questions"].items()), ""] + HEAD
+            for x in d["results"]:
+                md += table_rows(x["question"], x["condition"], x["runs"])
+            write(os.path.join(HERE, fn[:-5] + ".md"), md)
+    prev = json.load(open(os.path.join(HERE, "tool_call_experiment_%s.json" % DATE), encoding="utf-8"))
+    md = ["# Ollama 0.32.9: the earlier A/B/C run (tool_call_experiment_%s.json, read only)" % DATE, "", LEGEND,
+          "Not the same inputs as the 0.40.19 run: the questions here are English (%s)." % " / ".join(prev["questions"].values())]
+    for m in prev["models"]:
+        assert m["ollama"]["version"] == "0.32.9"
+        md += ["", "## %s (digest %s)" % (m["model"], m["ollama"]["digest"][:12]), ""] + HEAD
+        for q in m["questions"]:
+            for cond, way in (("A", "chat"), ("B", "raw_hf"), ("C", "raw_ollama")):
+                md += table_rows(q["id"], cond, q["results"][way])
+    write(os.path.join(HERE, "upstream_recheck_0.32.9_english_raw_%s.md" % DATE), md)
+
+
+def write(path, lines):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
 
 
 if __name__ == "__main__":
-    {"selftest": selftest, "hf": hf, "render": render, "raw": raw}[sys.argv[1]](*sys.argv[2:])
+    {"selftest": selftest, "hf": hf, "render": render, "raw": raw, "tables": tables}[sys.argv[1]](*sys.argv[2:])
