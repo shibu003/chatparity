@@ -1,4 +1,4 @@
-"""Tests for tokparity. No network, no Ollama, no third-party template files.
+"""Tests for chatparity. No network, no Ollama, no third-party template files.
 
   python test_parity.py                       # unit tests (needs jinja2 + tokenizers)
   python test_parity.py golden-render  RESULTS.json HF_HUB_CACHE   # opt-in, needs jinja2 only
@@ -12,7 +12,7 @@ import hashlib, json, os, re, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import tokparity as op
+import chatparity as op
 
 fails = []
 

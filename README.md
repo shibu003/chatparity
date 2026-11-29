@@ -1,7 +1,7 @@
-# tokparity
+# chatparity
 
 Does the prompt Ollama builds match the one the model's Hugging Face chat template builds?
-`tokparity` renders the same conversations both ways, diffs the two strings, counts
+`chatparity` renders the same conversations both ways, diffs the two strings, counts
 tokens with the model's own tokenizer, and puts each difference into a coarse category.
 It reports differences. It does not say why they exist and does not propose fixes.
 
@@ -105,7 +105,7 @@ evidence: both strings' hashes, the flags, the Ollama version, and the model dig
 Python 3.9 or later. From a clone of this repository:
 
 ```sh
-pip install .        # installs the `tokparity` command
+pip install .        # installs the `chatparity` command
 ```
 
 ## Use
@@ -119,9 +119,9 @@ Three stages, each with its own dependency:
 | `compare` | both render files + `tokenizer.json` | `tokenizers` |
 
 ```sh
-tokparity render-hf --hf Qwen/Qwen3-0.6B --think false --think true --out hf.json
-tokparity render-ollama --model qwen3:0.6b --think false --think true --out ol.json
-tokparity compare hf.json ol.json --out result.json   # exit 1 = substantive difference
+chatparity render-hf --hf Qwen/Qwen3-0.6B --think false --think true --out hf.json
+chatparity render-ollama --model qwen3:0.6b --think false --think true --out ol.json
+chatparity compare hf.json ol.json --out result.json   # exit 1 = substantive difference
 ```
 
 - `--hf` takes a Hub repo id or a local directory. Gated repos read `HF_TOKEN` from
@@ -141,7 +141,7 @@ tokparity compare hf.json ol.json --out result.json   # exit 1 = substantive dif
 
 ### Cases
 
-`tokparity/cases.json` (the default for `--cases`) holds the conversations, written once in Hugging Face message form.
+`chatparity/cases.json` (the default for `--cases`) holds the conversations, written once in Hugging Face message form.
 `render-ollama` converts them to Ollama's form: a tool message's `name` becomes
 `tool_name`, and `tool_calls` drop `type`.
 

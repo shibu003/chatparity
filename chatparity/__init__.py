@@ -1,4 +1,4 @@
-"""tokparity: diff the prompt Ollama renders against the Hugging Face chat template.
+"""chatparity: diff the prompt Ollama renders against the Hugging Face chat template.
 
 Three stages, each with its own dependency:
 
@@ -10,9 +10,9 @@ This measures TEMPLATE RENDERING only. Tokenization done inside the Ollama runti
 (for example a BOS token added outside the template) is a separate layer and is not
 visible here. Categories are heuristics; no cause is asserted and no fix is proposed.
 
-  tokparity render-hf --hf Qwen/Qwen3-0.6B --think false --think true --out hf.json
-  tokparity render-ollama --model qwen3:0.6b --think false --think true --out ol.json
-  tokparity compare hf.json ol.json --out result.json
+  chatparity render-hf --hf Qwen/Qwen3-0.6B --think false --think true --out hf.json
+  chatparity render-ollama --model qwen3:0.6b --think false --think true --out ol.json
+  chatparity compare hf.json ol.json --out result.json
 """
 import argparse, difflib, hashlib, json, os, re, sys, urllib.error, urllib.parse, urllib.request
 
