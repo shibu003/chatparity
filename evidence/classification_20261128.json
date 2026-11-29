@@ -1,0 +1,1183 @@
+{
+ "schema": "chatparity.classification/0.1",
+ "date": "2026-11-28",
+ "source": {
+  "file": "parity_results_1128_all.json",
+  "sha256": "a4e0b4c9a67b462d4b5efd358c1a518a30a3bf405df3ef958424cb12f77290aa",
+  "ollama_version": "0.32.9"
+ },
+ "rule": "A model counts when at least one case has a usable HF baseline and a tool_schema, system_wrapper, suffix_diff or content_diff difference (SPEC.md). One exception by hand: reordered JSON keys with equal objects.",
+ "headline": {
+  "models_with_substantive_difference": 6,
+  "models": 10,
+  "tools_case_substantive": 5,
+  "tools_case_with_usable_baseline": 6
+ },
+ "six": {
+  "hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M": {
+   "tokens_hf_ollama": "168/167 (think=false), 164/163 (think=true)",
+   "hypothesis": "BOS layer difference",
+   "holds": false,
+   "finding": "No BOS involved (the model has none). Same length and characters; `required` moves before `properties`. Equal JSON.",
+   "headline": "excluded; the tool still labels it tool_schema and exits 1"
+  },
+  "gemma3:1b": {
+   "tokens_hf_ollama": "16/15",
+   "hypothesis": "BOS layer difference",
+   "holds": true,
+   "finding": "Only the leading <bos> of the HF render. The runtime adds it: llama-server /tokenize of the Ollama string starts with <bos> (checked 2026-11-26). That check also saw other runtime token differences this comparison cannot see.",
+   "headline": "excluded"
+  },
+  "phi4-mini": {
+   "tokens_hf_ollama": "12/74 (tools)",
+   "hypothesis": "how the HF side passes tools / not supported",
+   "holds": true,
+   "finding": "The HF template ignores the `tools` argument. Passing the same JSON string as a system message `tools` field makes the HF render byte-equal to Ollama's `tools` render, so the wrapper matches (the JSON text itself was copied, not compared).",
+   "also": "In multiturn_tool, Ollama's rendered tool_call is not valid JSON (a closing brace is missing): [{\"name\":\"get_weather\",\"arguments\":{\"city\":\"Tokyo\"}] . There is no HF baseline for it, so it is not counted.",
+   "headline": "excluded (plain matches)"
+  },
+  "deepseek-r1:1.5b": {
+   "tokens_hf_ollama": "14/11 (tools)",
+   "hypothesis": "how the HF side passes tools / not supported",
+   "holds": false,
+   "finding": "Tools play no part: neither string has tool text. The 3 tokens are the leading BOS (1, added by the runtime: prompt_eval_count 12 vs 11) and a trailing `<think>\\n` (2) that the HF render has and the prompt Ollama sends lacks. The same happens in `plain`.",
+   "headline": "included through `plain` (suffix_diff)",
+   "open": "The template blob now in the Ollama registry differs from the one used in the run; not investigated."
+  },
+  "ministral-3:3b": {
+   "tokens_hf_ollama": "621/615 (tools)",
+   "hypothesis": "date (dynamic_content) or whitespace",
+   "holds": false,
+   "finding": "No date difference. Ollama's system prompt has an extra line `You cannot transcribe audio files or videos.` before `You cannot read nor transcribe...`; also tool JSON spacing and key order, the leading <s> (runtime: delta 1), and a trailing newline.",
+   "headline": "included (system_wrapper)"
+  },
+  "llama3.2:1b": {
+   "tokens_hf_ollama": "191/163 (tools)",
+   "hypothesis": "baseline unusable unless matched with Meta's own template",
+   "holds": "matched",
+   "finding": "The chat_template in the public metadata of meta-llama/Llama-3.2-1B-Instruct (revision 9213176726f574b556790deb65791e0c5aa438b6, read 2026-11-28) equals the one rendered (3827 chars, sha256 5816fce10444...). `plain` differs only by BOS and the date line; `tools` and `multiturn_tool` differ in the system text and tool definitions (multiturn_tool drops the definitions).",
+   "headline": "included through the tool cases",
+   "open": "Official tokenizer files are gated and were not compared."
+  }
+ },
+ "models": {
+  "qwen3:0.6b": {
+   "substantive": true
+  },
+  "qwen2.5:0.5b": {
+   "substantive": true
+  },
+  "llama3.2:1b": {
+   "substantive": true
+  },
+  "gemma3:1b": {
+   "substantive": false
+  },
+  "smollm2:135m": {
+   "substantive": false
+  },
+  "granite3.1-dense:2b": {
+   "substantive": true
+  },
+  "ministral-3:3b": {
+   "substantive": true
+  },
+  "phi4-mini": {
+   "substantive": false
+  },
+  "deepseek-r1:1.5b": {
+   "substantive": true
+  },
+  "hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M": {
+   "substantive": false
+  }
+ },
+ "rows": [
+  {
+   "model": "qwen3:0.6b",
+   "case": "plain",
+   "think": false,
+   "verdict": "substantive",
+   "baseline_valid": true,
+   "tool_categories": [
+    "content_diff"
+   ],
+   "hf_tokens": 19,
+   "ollama_tokens": 23,
+   "spans": [
+    {
+     "category": "content_diff",
+     "hf": "",
+     "ollama": " /no_think"
+    }
+   ]
+  },
+  {
+   "model": "qwen3:0.6b",
+   "case": "plain",
+   "think": true,
+   "verdict": "substantive",
+   "baseline_valid": true,
+   "tool_categories": [
+    "content_diff"
+   ],
+   "hf_tokens": 15,
+   "ollama_tokens": 17,
+   "spans": [
+    {
+     "category": "content_diff",
+     "hf": "",
+     "ollama": " /think"
+    }
+   ]
+  },
+  {
+   "model": "qwen3:0.6b",
+   "case": "tools",
+   "think": false,
+   "verdict": "substantive",
+   "baseline_valid": true,
+   "tool_categories": [
+    "whitespace",
+    "tool_schema",
+    "content_diff"
+   ],
+   "hf_tokens": 168,
+   "ollama_tokens": 152,
+   "spans": [
+    {
+     "category": "whitespace",
+     "hf": "",
+     "ollama": "\n\n"
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\"name\": \"",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\",",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\"description\": \"",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\", \"parameters\":",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\"type\": \"",
+     "ollama": ""
+    }
+   ]
+  },
+  {
+   "model": "qwen3:0.6b",
+   "case": "tools",
+   "think": true,
+   "verdict": "substantive",
+   "baseline_valid": true,
+   "tool_categories": [
+    "whitespace",
+    "tool_schema",
+    "content_diff"
+   ],
+   "hf_tokens": 164,
+   "ollama_tokens": 146,
+   "spans": [
+    {
+     "category": "whitespace",
+     "hf": "",
+     "ollama": "\n\n"
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\"name\": \"",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\",",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\"description\": \"",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\", \"parameters\":",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\"type\": \"",
+     "ollama": ""
+    }
+   ]
+  },
+  {
+   "model": "qwen3:0.6b",
+   "case": "multiturn_tool",
+   "think": false,
+   "verdict": "substantive",
+   "baseline_valid": true,
+   "tool_categories": [
+    "whitespace",
+    "tool_schema",
+    "content_diff"
+   ],
+   "hf_tokens": 216,
+   "ollama_tokens": 199,
+   "spans": [
+    {
+     "category": "whitespace",
+     "hf": "",
+     "ollama": "\n\n"
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\"name\": \"",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\",",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\"description\": \"",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\", \"parameters\":",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\"type\": \"",
+     "ollama": ""
+    }
+   ]
+  },
+  {
+   "model": "qwen3:0.6b",
+   "case": "multiturn_tool",
+   "think": true,
+   "verdict": "substantive",
+   "baseline_valid": true,
+   "tool_categories": [
+    "whitespace",
+    "tool_schema",
+    "content_diff"
+   ],
+   "hf_tokens": 212,
+   "ollama_tokens": 193,
+   "spans": [
+    {
+     "category": "whitespace",
+     "hf": "",
+     "ollama": "\n\n"
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\"name\": \"",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\",",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\"description\": \"",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\", \"parameters\":",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\"type\": \"",
+     "ollama": ""
+    }
+   ]
+  },
+  {
+   "model": "qwen2.5:0.5b",
+   "case": "plain",
+   "think": null,
+   "verdict": "match",
+   "baseline_valid": true,
+   "tool_categories": [
+    "match"
+   ],
+   "hf_tokens": 36,
+   "ollama_tokens": 36,
+   "spans": []
+  },
+  {
+   "model": "qwen2.5:0.5b",
+   "case": "tools",
+   "think": null,
+   "verdict": "substantive",
+   "baseline_valid": true,
+   "tool_categories": [
+    "tool_schema",
+    "whitespace"
+   ],
+   "hf_tokens": 180,
+   "ollama_tokens": 160,
+   "spans": [
+    {
+     "category": "tool_schema",
+     "hf": "\"name\": \"",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\",",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\"description\": \"",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\", \"parameters\":",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\"type\": \"",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\",",
+     "ollama": ""
+    }
+   ]
+  },
+  {
+   "model": "qwen2.5:0.5b",
+   "case": "multiturn_tool",
+   "think": null,
+   "verdict": "substantive",
+   "baseline_valid": true,
+   "tool_categories": [
+    "tool_schema",
+    "whitespace"
+   ],
+   "hf_tokens": 233,
+   "ollama_tokens": 212,
+   "spans": [
+    {
+     "category": "tool_schema",
+     "hf": "\"name\": \"",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\",",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\"description\": \"",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\", \"parameters\":",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\"type\": \"",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\",",
+     "ollama": ""
+    }
+   ]
+  },
+  {
+   "model": "llama3.2:1b",
+   "case": "plain",
+   "think": null,
+   "verdict": "not_substantive",
+   "baseline_valid": true,
+   "tool_categories": [
+    "bos_eos",
+    "dynamic_content"
+   ],
+   "hf_tokens": 42,
+   "ollama_tokens": 31,
+   "spans": [
+    {
+     "category": "bos_eos",
+     "hf": "1 BOS, 0 EOS",
+     "ollama": "0 BOS, 0 EOS"
+    },
+    {
+     "category": "dynamic_content",
+     "hf": "28 Nov 2026",
+     "ollama": ""
+    }
+   ]
+  },
+  {
+   "model": "llama3.2:1b",
+   "case": "tools",
+   "think": null,
+   "verdict": "substantive",
+   "baseline_valid": true,
+   "tool_categories": [
+    "bos_eos",
+    "dynamic_content",
+    "system_wrapper",
+    "whitespace",
+    "tool_schema"
+   ],
+   "hf_tokens": 191,
+   "ollama_tokens": 163,
+   "spans": [
+    {
+     "category": "bos_eos",
+     "hf": "1 BOS, 0 EOS",
+     "ollama": "0 BOS, 0 EOS"
+    },
+    {
+     "category": "dynamic_content",
+     "hf": "28 Nov 2026",
+     "ollama": ""
+    },
+    {
+     "category": "system_wrapper",
+     "hf": "Environment: ipython\n",
+     "ollama": ""
+    },
+    {
+     "category": "system_wrapper",
+     "hf": "",
+     "ollama": "When you receive a tool call response, use the output to format an answer to the orginal user question.\n\nYou are a helpful assistant with tool calling capabilities."
+    },
+    {
+     "category": "whitespace",
+     "hf": "",
+     "ollama": " "
+    },
+    {
+     "category": "whitespace",
+     "hf": "\n    ",
+     "ollama": ""
+    }
+   ]
+  },
+  {
+   "model": "llama3.2:1b",
+   "case": "multiturn_tool",
+   "think": null,
+   "verdict": "substantive",
+   "baseline_valid": true,
+   "tool_categories": [
+    "bos_eos",
+    "dynamic_content",
+    "system_wrapper",
+    "tool_schema",
+    "whitespace",
+    "content_diff"
+   ],
+   "hf_tokens": 235,
+   "ollama_tokens": 106,
+   "spans": [
+    {
+     "category": "bos_eos",
+     "hf": "1 BOS, 0 EOS",
+     "ollama": "0 BOS, 0 EOS"
+    },
+    {
+     "category": "dynamic_content",
+     "hf": "28 Nov 2026",
+     "ollama": ""
+    },
+    {
+     "category": "system_wrapper",
+     "hf": "Environment: ipython\n",
+     "ollama": ""
+    },
+    {
+     "category": "system_wrapper",
+     "hf": "",
+     "ollama": "When you receive a tool call response, use the output to format an answer to the orginal user question.\n\nYou are a helpful assistant with tool calling capabilities."
+    },
+    {
+     "category": "tool_schema",
+     "hf": "\n\nGiven the following functions, please respond with a JSON for a function call with its proper arguments that best answers the given prompt.\n\nRespond in the format {\"name\": function name, \"parameters",
+     "ollama": ""
+    },
+    {
+     "category": "whitespace",
+     "hf": " ",
+     "ollama": ""
+    }
+   ]
+  },
+  {
+   "model": "gemma3:1b",
+   "case": "plain",
+   "think": null,
+   "verdict": "not_substantive",
+   "baseline_valid": true,
+   "tool_categories": [
+    "bos_eos"
+   ],
+   "hf_tokens": 16,
+   "ollama_tokens": 15,
+   "spans": [
+    {
+     "category": "bos_eos",
+     "hf": "1 BOS, 0 EOS",
+     "ollama": "0 BOS, 0 EOS"
+    }
+   ]
+  },
+  {
+   "model": "gemma3:1b",
+   "case": "tools",
+   "think": null,
+   "verdict": "unsupported_by_ollama",
+   "baseline_valid": null,
+   "tool_categories": [
+    "error_unsupported"
+   ]
+  },
+  {
+   "model": "gemma3:1b",
+   "case": "multiturn_tool",
+   "think": null,
+   "verdict": "unsupported_by_ollama",
+   "baseline_valid": null,
+   "tool_categories": [
+    "error_unsupported"
+   ]
+  },
+  {
+   "model": "smollm2:135m",
+   "case": "plain",
+   "think": null,
+   "verdict": "match",
+   "baseline_valid": true,
+   "tool_categories": [
+    "match"
+   ],
+   "hf_tokens": 37,
+   "ollama_tokens": 37,
+   "spans": []
+  },
+  {
+   "model": "smollm2:135m",
+   "case": "tools",
+   "think": null,
+   "verdict": "unsupported_by_ollama",
+   "baseline_valid": null,
+   "tool_categories": [
+    "error_unsupported"
+   ]
+  },
+  {
+   "model": "smollm2:135m",
+   "case": "multiturn_tool",
+   "think": null,
+   "verdict": "unsupported_by_ollama",
+   "baseline_valid": null,
+   "tool_categories": [
+    "error_unsupported"
+   ]
+  },
+  {
+   "model": "granite3.1-dense:2b",
+   "case": "plain",
+   "think": null,
+   "verdict": "substantive",
+   "baseline_valid": true,
+   "tool_categories": [
+    "dynamic_content",
+    "system_wrapper"
+   ],
+   "hf_tokens": 66,
+   "ollama_tokens": 51,
+   "spans": [
+    {
+     "category": "dynamic_content",
+     "hf": "November 28, 2026",
+     "ollama": ""
+    },
+    {
+     "category": "system_wrapper",
+     "hf": "",
+     "ollama": "<|end_of_text|>"
+    }
+   ]
+  },
+  {
+   "model": "granite3.1-dense:2b",
+   "case": "tools",
+   "think": null,
+   "verdict": "substantive",
+   "baseline_valid": true,
+   "tool_categories": [
+    "dynamic_content",
+    "tool_schema",
+    "whitespace"
+   ],
+   "hf_tokens": 230,
+   "ollama_tokens": 102,
+   "spans": [
+    {
+     "category": "dynamic_content",
+     "hf": "November 28, 2026",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": " You are a helpful AI assistant with access to the following tools. When a tool is required to answer the user's query, respond with <|tool_call|> followed by a JSON list of tools used. If a tool does",
+     "ollama": ""
+    },
+    {
+     "category": "whitespace",
+     "hf": "    ",
+     "ollama": ""
+    },
+    {
+     "category": "whitespace",
+     "hf": "\n        ",
+     "ollama": ""
+    },
+    {
+     "category": "whitespace",
+     "hf": " ",
+     "ollama": ""
+    },
+    {
+     "category": "whitespace",
+     "hf": "\n        ",
+     "ollama": ""
+    }
+   ]
+  },
+  {
+   "model": "granite3.1-dense:2b",
+   "case": "multiturn_tool",
+   "think": null,
+   "verdict": "substantive",
+   "baseline_valid": true,
+   "tool_categories": [
+    "dynamic_content",
+    "tool_schema",
+    "whitespace",
+    "content_diff"
+   ],
+   "hf_tokens": 256,
+   "ollama_tokens": 149,
+   "spans": [
+    {
+     "category": "dynamic_content",
+     "hf": "November 28, 2026",
+     "ollama": ""
+    },
+    {
+     "category": "tool_schema",
+     "hf": " You are a helpful AI assistant with access to the following tools. When a tool is required to answer the user's query, respond with <|tool_call|> followed by a JSON list of tools used. If a tool does",
+     "ollama": ""
+    },
+    {
+     "category": "whitespace",
+     "hf": "    ",
+     "ollama": ""
+    },
+    {
+     "category": "whitespace",
+     "hf": "\n        ",
+     "ollama": ""
+    },
+    {
+     "category": "whitespace",
+     "hf": " ",
+     "ollama": ""
+    },
+    {
+     "category": "whitespace",
+     "hf": "\n        ",
+     "ollama": ""
+    }
+   ]
+  },
+  {
+   "model": "ministral-3:3b",
+   "case": "plain",
+   "think": null,
+   "verdict": "substantive",
+   "baseline_valid": true,
+   "tool_categories": [
+    "bos_eos",
+    "system_wrapper",
+    "whitespace"
+   ],
+   "hf_tokens": 550,
+   "ollama_tokens": 559,
+   "spans": [
+    {
+     "category": "bos_eos",
+     "hf": "1 BOS, 0 EOS",
+     "ollama": "0 BOS, 0 EOS"
+    },
+    {
+     "category": "system_wrapper",
+     "hf": "",
+     "ollama": "transcribe audio files or videos.\nYou cannot "
+    },
+    {
+     "category": "whitespace",
+     "hf": "",
+     "ollama": "\n"
+    }
+   ]
+  },
+  {
+   "model": "ministral-3:3b",
+   "case": "tools",
+   "think": null,
+   "verdict": "substantive",
+   "baseline_valid": true,
+   "tool_categories": [
+    "bos_eos",
+    "system_wrapper",
+    "whitespace",
+    "tool_schema"
+   ],
+   "hf_tokens": 621,
+   "ollama_tokens": 615,
+   "spans": [
+    {
+     "category": "bos_eos",
+     "hf": "1 BOS, 0 EOS",
+     "ollama": "0 BOS, 0 EOS"
+    },
+    {
+     "category": "system_wrapper",
+     "hf": "",
+     "ollama": "transcribe audio files or videos.\nYou cannot "
+    },
+    {
+     "category": "whitespace",
+     "hf": " ",
+     "ollama": ""
+    },
+    {
+     "category": "whitespace",
+     "hf": " ",
+     "ollama": ""
+    },
+    {
+     "category": "whitespace",
+     "hf": " ",
+     "ollama": ""
+    },
+    {
+     "category": "whitespace",
+     "hf": " ",
+     "ollama": ""
+    }
+   ]
+  },
+  {
+   "model": "ministral-3:3b",
+   "case": "multiturn_tool",
+   "think": null,
+   "verdict": "substantive",
+   "baseline_valid": true,
+   "tool_categories": [
+    "bos_eos",
+    "system_wrapper",
+    "whitespace",
+    "tool_schema"
+   ],
+   "hf_tokens": 650,
+   "ollama_tokens": 643,
+   "spans": [
+    {
+     "category": "bos_eos",
+     "hf": "1 BOS, 0 EOS",
+     "ollama": "0 BOS, 0 EOS"
+    },
+    {
+     "category": "system_wrapper",
+     "hf": "",
+     "ollama": "transcribe audio files or videos.\nYou cannot "
+    },
+    {
+     "category": "whitespace",
+     "hf": " ",
+     "ollama": ""
+    },
+    {
+     "category": "whitespace",
+     "hf": " ",
+     "ollama": ""
+    },
+    {
+     "category": "whitespace",
+     "hf": " ",
+     "ollama": ""
+    },
+    {
+     "category": "whitespace",
+     "hf": " ",
+     "ollama": ""
+    }
+   ]
+  },
+  {
+   "model": "phi4-mini",
+   "case": "plain",
+   "think": null,
+   "verdict": "match",
+   "baseline_valid": true,
+   "tool_categories": [
+    "match"
+   ],
+   "hf_tokens": 10,
+   "ollama_tokens": 10,
+   "spans": []
+  },
+  {
+   "model": "phi4-mini",
+   "case": "tools",
+   "think": null,
+   "verdict": "baseline_invalid",
+   "baseline_valid": false,
+   "tool_categories": [
+    "tool_schema"
+   ],
+   "hf_tokens": 12,
+   "ollama_tokens": 74,
+   "spans": [
+    {
+     "category": "tool_schema",
+     "hf": "",
+     "ollama": "<|system|>You are a helpful assistant with some tools.<|tool|>[{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"Get the current weather for a city.\",\"parameters\":{\"type\":\"object\",\"re"
+    }
+   ],
+   "why_invalid": "template reads tools only from a system message's `tools` string, not the `tools` argument"
+  },
+  {
+   "model": "phi4-mini",
+   "case": "multiturn_tool",
+   "think": null,
+   "verdict": "baseline_invalid",
+   "baseline_valid": false,
+   "tool_categories": [
+    "tool_schema"
+   ],
+   "hf_tokens": 30,
+   "ollama_tokens": 108,
+   "spans": [
+    {
+     "category": "tool_schema",
+     "hf": "",
+     "ollama": "<|system|>You are a helpful assistant with some tools.<|tool|>[{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"Get the current weather for a city.\",\"parameters\":{\"type\":\"object\",\"re"
+    },
+    {
+     "category": "tool_schema",
+     "hf": "",
+     "ollama": "|><|tool_call|>[{\"name\":\"get_weather\",\"arguments\":{\"city\":\"Tokyo\"}]<|/tool_call"
+    }
+   ],
+   "why_invalid": "as `tools`, and the template never reads tool_calls"
+  },
+  {
+   "model": "deepseek-r1:1.5b",
+   "case": "plain",
+   "think": false,
+   "verdict": "substantive",
+   "baseline_valid": true,
+   "tool_categories": [
+    "bos_eos",
+    "suffix_diff"
+   ],
+   "hf_tokens": 12,
+   "ollama_tokens": 9,
+   "spans": [
+    {
+     "category": "bos_eos",
+     "hf": "1 BOS, 0 EOS",
+     "ollama": "0 BOS, 0 EOS"
+    },
+    {
+     "category": "suffix_diff",
+     "hf": "<think>\n",
+     "ollama": ""
+    }
+   ]
+  },
+  {
+   "model": "deepseek-r1:1.5b",
+   "case": "plain",
+   "think": true,
+   "verdict": "substantive",
+   "baseline_valid": true,
+   "tool_categories": [
+    "bos_eos",
+    "suffix_diff"
+   ],
+   "hf_tokens": 12,
+   "ollama_tokens": 9,
+   "spans": [
+    {
+     "category": "bos_eos",
+     "hf": "1 BOS, 0 EOS",
+     "ollama": "0 BOS, 0 EOS"
+    },
+    {
+     "category": "suffix_diff",
+     "hf": "<think>\n",
+     "ollama": ""
+    }
+   ]
+  },
+  {
+   "model": "deepseek-r1:1.5b",
+   "case": "tools",
+   "think": false,
+   "verdict": "baseline_invalid",
+   "baseline_valid": false,
+   "tool_categories": [
+    "bos_eos",
+    "suffix_diff"
+   ],
+   "hf_tokens": 14,
+   "ollama_tokens": 11,
+   "spans": [
+    {
+     "category": "bos_eos",
+     "hf": "1 BOS, 0 EOS",
+     "ollama": "0 BOS, 0 EOS"
+    },
+    {
+     "category": "suffix_diff",
+     "hf": "<think>\n",
+     "ollama": ""
+    }
+   ],
+   "why_invalid": "template never reads `tools`; neither side has any tool text"
+  },
+  {
+   "model": "deepseek-r1:1.5b",
+   "case": "tools",
+   "think": true,
+   "verdict": "baseline_invalid",
+   "baseline_valid": false,
+   "tool_categories": [
+    "bos_eos",
+    "suffix_diff"
+   ],
+   "hf_tokens": 14,
+   "ollama_tokens": 11,
+   "spans": [
+    {
+     "category": "bos_eos",
+     "hf": "1 BOS, 0 EOS",
+     "ollama": "0 BOS, 0 EOS"
+    },
+    {
+     "category": "suffix_diff",
+     "hf": "<think>\n",
+     "ollama": ""
+    }
+   ],
+   "why_invalid": "template never reads `tools`; neither side has any tool text"
+  },
+  {
+   "model": "deepseek-r1:1.5b",
+   "case": "multiturn_tool",
+   "think": false,
+   "verdict": "not_substantive",
+   "baseline_valid": true,
+   "tool_categories": [
+    "bos_eos"
+   ],
+   "hf_tokens": 69,
+   "ollama_tokens": 68,
+   "spans": [
+    {
+     "category": "bos_eos",
+     "hf": "1 BOS, 0 EOS",
+     "ollama": "0 BOS, 0 EOS"
+    }
+   ]
+  },
+  {
+   "model": "deepseek-r1:1.5b",
+   "case": "multiturn_tool",
+   "think": true,
+   "verdict": "not_substantive",
+   "baseline_valid": true,
+   "tool_categories": [
+    "bos_eos"
+   ],
+   "hf_tokens": 69,
+   "ollama_tokens": 68,
+   "spans": [
+    {
+     "category": "bos_eos",
+     "hf": "1 BOS, 0 EOS",
+     "ollama": "0 BOS, 0 EOS"
+    }
+   ]
+  },
+  {
+   "model": "hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M",
+   "case": "plain",
+   "think": false,
+   "verdict": "match",
+   "baseline_valid": true,
+   "tool_categories": [
+    "match"
+   ],
+   "hf_tokens": 19,
+   "ollama_tokens": 19,
+   "spans": []
+  },
+  {
+   "model": "hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M",
+   "case": "plain",
+   "think": true,
+   "verdict": "match",
+   "baseline_valid": true,
+   "tool_categories": [
+    "match"
+   ],
+   "hf_tokens": 15,
+   "ollama_tokens": 15,
+   "spans": []
+  },
+  {
+   "model": "hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M",
+   "case": "tools",
+   "think": false,
+   "verdict": "not_substantive",
+   "baseline_valid": true,
+   "tool_categories": [
+    "tool_schema"
+   ],
+   "hf_tokens": 168,
+   "ollama_tokens": 167,
+   "spans": [
+    {
+     "category": "tool_schema",
+     "hf": "",
+     "ollama": "required\": [\"city\"], \""
+    },
+    {
+     "category": "tool_schema",
+     "hf": ", \"required\": [\"city\"]",
+     "ollama": ""
+    }
+   ],
+   "why": "same characters, equal JSON; only the key order inside `parameters` differs"
+  },
+  {
+   "model": "hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M",
+   "case": "tools",
+   "think": true,
+   "verdict": "not_substantive",
+   "baseline_valid": true,
+   "tool_categories": [
+    "tool_schema"
+   ],
+   "hf_tokens": 164,
+   "ollama_tokens": 163,
+   "spans": [
+    {
+     "category": "tool_schema",
+     "hf": "",
+     "ollama": "required\": [\"city\"], \""
+    },
+    {
+     "category": "tool_schema",
+     "hf": ", \"required\": [\"city\"]",
+     "ollama": ""
+    }
+   ],
+   "why": "same characters, equal JSON; only the key order inside `parameters` differs"
+  },
+  {
+   "model": "hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M",
+   "case": "multiturn_tool",
+   "think": false,
+   "verdict": "not_substantive",
+   "baseline_valid": true,
+   "tool_categories": [
+    "tool_schema"
+   ],
+   "hf_tokens": 216,
+   "ollama_tokens": 215,
+   "spans": [
+    {
+     "category": "tool_schema",
+     "hf": "",
+     "ollama": "required\": [\"city\"], \""
+    },
+    {
+     "category": "tool_schema",
+     "hf": ", \"required\": [\"city\"]",
+     "ollama": ""
+    }
+   ],
+   "why": "same characters, equal JSON; only the key order inside `parameters` differs"
+  },
+  {
+   "model": "hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M",
+   "case": "multiturn_tool",
+   "think": true,
+   "verdict": "not_substantive",
+   "baseline_valid": true,
+   "tool_categories": [
+    "tool_schema"
+   ],
+   "hf_tokens": 212,
+   "ollama_tokens": 211,
+   "spans": [
+    {
+     "category": "tool_schema",
+     "hf": "",
+     "ollama": "required\": [\"city\"], \""
+    },
+    {
+     "category": "tool_schema",
+     "hf": ", \"required\": [\"city\"]",
+     "ollama": ""
+    }
+   ],
+   "why": "same characters, equal JSON; only the key order inside `parameters` differs"
+  }
+ ]
+}

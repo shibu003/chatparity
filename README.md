@@ -14,19 +14,28 @@ implementations. The two are complementary.
 
 ## 10 small models (Ollama 0.32.9, 2026-11-28)
 
+**6 of 10 models have a substantive difference against a usable HF baseline**
+(qwen3, qwen2.5, llama3.2, granite3.1-dense, ministral-3, deepseek-r1). Of the 6 `tools`
+cases that have a usable baseline, 5 do; the sixth differs in JSON key order only.
+Substantive means `tool_schema`, `system_wrapper`, `suffix_diff` or `content_diff`
+([SPEC.md](SPEC.md)). BOS/EOS at the edges, dates, whitespace and key order do not count,
+and neither does a case whose HF template never reads the input under test. The verdict
+and evidence for every row are in
+[evidence/classification_20261128.json](evidence/classification_20261128.json).
+
 Cells: category of the difference (HF tokens vs Ollama tokens). `match` = byte-identical.
 
 | Ollama model | HF reference | plain | tools | multiturn_tool | tool call, 3 real runs* |
 |---|---|---|---|---|---|
-| qwen3:0.6b | Qwen/Qwen3-0.6B | think=false: text_injected (19 vs 23)<br>think=true: text_injected (15 vs 17) | think=false: whitespace+tool_schema+text_injected (168 vs 152)<br>think=true: same (164 vs 146) | think=false: same (216 vs 199)<br>think=true: same (212 vs 193) | tool_calls ×3 |
+| qwen3:0.6b | Qwen/Qwen3-0.6B | think=false: content_diff (19 vs 23)<br>think=true: content_diff (15 vs 17) | think=false: whitespace+tool_schema+content_diff (168 vs 152)<br>think=true: same (164 vs 146) | think=false: same (216 vs 199)<br>think=true: same (212 vs 193) | tool_calls ×3 |
 | qwen2.5:0.5b | Qwen/Qwen2.5-0.5B-Instruct | match | tool_schema+whitespace (180 vs 160) | tool_schema+whitespace (233 vs 212) | tool_calls ×3 |
-| llama3.2:1b | unsloth/Llama-3.2-1B-Instruct (note 5) | bos_eos+system_wrapper (42 vs 31) | bos_eos+system_wrapper+whitespace+tool_schema (191 vs 163) | bos_eos+system_wrapper+tool_schema+whitespace+text_injected (235 vs 106) | tool_calls ×3 |
+| llama3.2:1b | unsloth/Llama-3.2-1B-Instruct (note 5) | bos_eos+dynamic_content (42 vs 31) | bos_eos+dynamic_content+system_wrapper+whitespace+tool_schema (191 vs 163) | bos_eos+dynamic_content+system_wrapper+tool_schema+whitespace+content_diff (235 vs 106) | tool_calls ×3 |
 | gemma3:1b | google/gemma-3-1b-it | bos_eos (16 vs 15) (note 2) | Ollama: no tools capability | Ollama: no tools capability | – |
 | smollm2:135m | HuggingFaceTB/SmolLM2-135M-Instruct | match | Ollama: no tools capability | Ollama: no tools capability | – |
-| granite3.1-dense:2b | ibm-granite/granite-3.1-2b-instruct | system_wrapper+bos_eos (66 vs 51) | system_wrapper+tool_schema+whitespace (230 vs 102) | system_wrapper+tool_schema+whitespace+text_injected (256 vs 149) | tool call leaked as text ×3 |
-| ministral-3:3b | mistralai/Ministral-3-3B-Instruct-2512 | bos_eos+system_wrapper+whitespace (550 vs 559) | bos_eos+system_wrapper+whitespace+tool_schema (621 vs 615) | bos_eos+system_wrapper+whitespace+tool_schema (650 vs 643) | tool_calls ×3 |
-| phi4-mini | microsoft/Phi-4-mini-instruct | match | tool_schema (12 vs 74) (note 3) | tool_schema (30 vs 108) (note 3) | tool_calls ×3 |
-| deepseek-r1:1.5b | deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B | think=false/true: bos_eos+text_injected (12 vs 9) | think=false/true: bos_eos+text_injected (14 vs 11) (note 4) | think=false/true: bos_eos (69 vs 68) | plain text, no tool call ×3 |
+| granite3.1-dense:2b | ibm-granite/granite-3.1-2b-instruct | dynamic_content+system_wrapper (66 vs 51) | dynamic_content+tool_schema+whitespace (230 vs 102) | dynamic_content+tool_schema+whitespace+content_diff (256 vs 149) | tool call leaked as text ×3 |
+| ministral-3:3b | mistralai/Ministral-3-3B-Instruct-2512 | bos_eos+system_wrapper+whitespace (550 vs 559) (note 6) | bos_eos+system_wrapper+whitespace+tool_schema (621 vs 615) | bos_eos+system_wrapper+whitespace+tool_schema (650 vs 643) | tool_calls ×3 |
+| phi4-mini | microsoft/Phi-4-mini-instruct | match | tool_schema (12 vs 74), no baseline (note 3) | tool_schema (30 vs 108), no baseline (note 3) | tool_calls ×3 |
+| deepseek-r1:1.5b | deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B | think=false/true: bos_eos+suffix_diff (12 vs 9) | think=false/true: bos_eos+suffix_diff (14 vs 11), no tools baseline (note 4) | think=false/true: bos_eos (69 vs 68) | plain text, no tool call ×3 |
 | hf.co/unsloth/Qwen3-0.6B-GGUF:Q4_K_M | unsloth/Qwen3-0.6B | think=false/true: match | think=false: tool_schema (168 vs 167)<br>think=true: tool_schema (164 vs 163) (note 1) | think=false: tool_schema (216 vs 215)<br>think=true: tool_schema (212 vs 211) (note 1) | tool_calls ×3 |
 
 ### Notes on the table
@@ -41,7 +50,7 @@ Cells: category of the difference (HF tokens vs Ollama tokens). `match` = byte-i
    reordering the HF input to Ollama's order made all six renders match. Why Ollama
    reorders the keys was not determined.
 2. **gemma3:1b, 1 token: BOS only.** The only difference is `<bos>` at the start of the
-   HF render, which Ollama's template does not emit. A separate check (llama-server
+   HF render, which Ollama's template does not emit. Not counted. A separate check (llama-server
    `/tokenize` on the Ollama runner, outside this tool's scope) found that the runtime
    adds `<bos>` itself. It also found other runtime-level differences (`▁user` /
    `▁model` after special tokens, an extra space token after `<end_of_turn>`), which a
@@ -49,17 +58,19 @@ Cells: category of the difference (HF tokens vs Ollama tokens). `match` = byte-i
 3. **phi4-mini: the HF template does not read `tools`.** The template in
    `microsoft/Phi-4-mini-instruct` (revision `cfbefac…`) never reads the `tools`
    argument. It prints tools only when a system message carries a `tools` string, so the
-   HF render of the `tools` case contains no tool text. Its `template_variables` are
-   `add_generation_prompt, eos_token, messages`. All 62 extra tokens (78 in
-   `multiturn_tool`) are on the Ollama side: a default system line plus the tool list
-   as JSON. The difference reflects how tools are passed, not necessarily a defect on
-   either side.
+   HF render of the `tools` case contains no tool text. Passing Ollama's JSON string that
+   way (with its default system line) makes the HF render byte-equal to Ollama's, so the
+   wrapper matches; the JSON itself was copied, not compared. Separately, in
+   `multiturn_tool` the tool call Ollama renders is not valid JSON (a closing brace is
+   missing). The HF template does not render tool calls, so there is no baseline and it
+   is not counted.
 4. **deepseek-r1:1.5b, 3 tokens: not tools.** Neither rendered string contains any tool
    text. The HF template in `deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B` never reads
    `tools` (its `template_variables` are `add_generation_prompt, bos_token, content,
    messages`), and the Ollama render had none either. The 3 tokens are the HF side's
    leading `<｜begin▁of▁sentence｜>` (1) and the trailing `<think>` `\n` (2) after
-   `<｜Assistant｜>`. Unexplained: under the same manifest digest (`e0979632db5a…`), the
+   `<｜Assistant｜>`. The model is not sent that `<think>\n` (`prompt_eval_count` is 12 for
+   the 11-token render: BOS only), so it counts as `suffix_diff`. Unexplained: under the same manifest digest (`e0979632db5a…`), the
    template blob now in the Ollama registry has a different sha256 (`c5ad996bda6e…`)
    from the template `/api/show` returned during the run (`b6835114b730…`). Its
    `think=false` branch would emit text the recorded render lacks. This was not
@@ -69,26 +80,29 @@ Cells: category of the difference (HF tokens vs Ollama tokens). `match` = byte-i
    (an earlier run without access failed there). Its `chat_template` is identical to the
    one in the official repo's public metadata (3827 chars, sha256 `5816fce10444…`). Its
    token IDs matched the Ollama runner's `/tokenize` on 8 strings: the 6 rendered
-   strings plus 2 extra. Comparison against the official tokenizer files themselves was
+   strings plus 2 extra. `plain` differs only by BOS and the date line, so llama3.2
+   counts because of its tool cases. Comparison against the official tokenizer files themselves was
    not done (gated).
+6. **ministral-3: not a date.** Ollama's system prompt has an extra line, `You cannot
+   transcribe audio files or videos.`, before `You cannot read nor transcribe…`.
 
 **Reading the table**
 
-- 9 of the 10 show at least one difference outside whitespace and dates. Most are not
-  one-line bugs: read the notes above before counting them.
+- A substantive difference is not proof of a bug or of broken behavior.
 - The table was produced by the pre-v0.1 survey script, which also ran real inference
   (\* last column: does `/api/chat` return `tool_calls`, plain text, or the call as
   text). v0.1 drops that and only renders and compares. v0.1 was re-run on `qwen3:0.6b`
   and `gemma3:1b` (the two models still present locally) and reproduced every token
   count above. The other eight were not re-run because that would need re-downloading
-  them. For all 10, v0.1 reproduced the stored HF renders, token counts, and categories
-  offline (see Use).
+  them. For all 10, v0.1 reproduced the stored HF renders and token counts offline (see
+  Use). The categories shown are the current classifier run over the stored strings.
 - v0.1 renders the HF side even when Ollama refuses the case. So `gemma3:1b`
   `multiturn_tool` now reports `error_hf_render+error_unsupported`: the HF template
   itself raises `Conversation roles must alternate`.
-- Categories are heuristics: `tool_schema`, `system_wrapper`, `text_injected`,
-  `bos_eos`, `other`, plus `whitespace` and `dynamic_content` (dates), which are not
-  counted. The raw differing spans are kept in the result file for a human to judge.
+- Categories are heuristics: `tool_schema`, `system_wrapper`, `suffix_diff`,
+  `content_diff`, plus `whitespace`, `bos_eos` and `dynamic_content` (dates), which are
+  not counted ([SPEC.md](SPEC.md)). The raw differing spans are kept in the result file
+  for a human to judge.
 
 **Layer note.** This compares the *template rendering* only: the string each side
 produces from the chat template. Tokenization inside the Ollama runtime is a separate
@@ -129,6 +143,7 @@ Three stages, each with its own dependency:
 chatparity render-hf --hf Qwen/Qwen3-0.6B --think false --think true --out hf.json
 chatparity render-ollama --model qwen3:0.6b --think false --think true --out ol.json
 chatparity compare hf.json ol.json --out result.json   # exit 1 = substantive difference
+# --strict: also exit 1 on whitespace, bos_eos, dynamic_content
 ```
 
 - `--hf` takes a Hub repo id or a local directory. Gated repos read `HF_TOKEN` from
@@ -143,8 +158,8 @@ chatparity compare hf.json ol.json --out result.json   # exit 1 = substantive di
   `lstrip_blocks`, its `tojson`, `raise_exception`, `strftime_now`, special tokens,
   `chat_template.jinja` before `tokenizer_config.json`, and `None` keys dropped. On the
   10 models above it reproduced all 35 stored `transformers` renders byte for byte
-  (dates masked). Through `tokenizers` alone, it also reproduced every stored token count,
-  first-difference index, and category.
+  (dates masked). Through `tokenizers` alone, it also reproduced every stored token count
+  and first-difference index.
 
 ### Cases
 
