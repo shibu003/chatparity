@@ -179,6 +179,12 @@ def test_compare(d, hf):
     check("compare: token counts via tokenizers", (c0.get("hf_tokens"), c0.get("ollama_tokens"), c0.get("first_diff_index")) == (3, 2, 0), c0)
     check("compare: bos difference classified", c0.get("categories") == ["bos_eos"], c0.get("categories"))
     check("compare: ollama 'does not support' -> error_unsupported", res["cases"][-1].get("categories") == ["error_unsupported"])
+    hf_err = json.loads(json.dumps(hf))
+    hf_err["jobs"][-1] = dict(hf_err["jobs"][-1], error="TemplateError: roles must alternate")
+    hf_err["jobs"][-1].pop("text")
+    both = op.compare(hf_err, ol, tok)["cases"][-1]
+    check("compare: errors on both sides are both kept", both.get("categories") == ["error_hf_render", "error_unsupported"]
+          and set(both.get("errors") or {}) == {"hf", "ollama"}, both)
     check("compare: local tokenizer path not written", d not in json.dumps(res, ensure_ascii=False))
     try:
         op.compare(hf, dict(ol, cases_sha256="0" * 64), tok)

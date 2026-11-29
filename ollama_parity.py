@@ -383,11 +383,12 @@ def compare(hf_render, ollama_render, tokenizer_source, revision=None, token=Non
     for h in hf_render["jobs"]:
         o = ol_jobs.get((h["case"], json.dumps(h["flags"], sort_keys=True))) or {"error": "no matching Ollama job"}
         rec = {"case": h["case"], "flags": h["flags"]}
-        if h.get("error"):
-            rec["categories"], rec["error"] = ["error_hf_render"], h["error"]
-        elif o.get("error"):
-            rec["categories"] = ["error_unsupported" if "does not support" in o["error"] else "error_ollama_render"]
-            rec["error"] = o["error"]
+        errors = {side: j["error"] for side, j in (("hf", h), ("ollama", o)) if j.get("error")}
+        if errors:
+            rec["categories"] = ["error_hf_render"] if "hf" in errors else []
+            if "ollama" in errors:
+                rec["categories"].append("error_unsupported" if "does not support" in errors["ollama"] else "error_ollama_render")
+            rec["errors"] = errors
         else:
             rec["categories"], rec["spans"] = classify(h["text"], o["text"], h["user_text"], h["tool_markers"],
                                                        hf.get("bos_token"), hf.get("eos_token"))
