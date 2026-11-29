@@ -1,0 +1,82 @@
+{
+  "schema": "ollama-parity.result/0.1",
+  "tool_version": "0.1.0",
+  "cases_sha256": "e25c68e25bf0880295c6ba8c0c9e2409967798e54bfad7994d9cba1577c5ae23",
+  "hf": {
+    "source": "unsloth/Qwen3-0.6B",
+    "trainer": "SFTTrainer",
+    "bos_token": null,
+    "eos_token": "<|im_end|>"
+  },
+  "ollama": {
+    "tag": "qwen3:0.6b",
+    "version": "0.32.9",
+    "digest": "7df6b6e09427a769808717c0a93cadc4ae99ed4eb8bf5ca557c90846becea435",
+    "template_sha256": "ae370d884f108d16e7cc8fd5259ebc5773a0afa6e078b11f4ed7e39a27e0dfc4",
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "renderer": null,
+    "parser": null
+  },
+  "tokenizer_source": "local:tokenizer.json",
+  "tokenizer_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+  "cases": [
+    {
+      "case": "dump",
+      "flags": {
+        "add_generation_prompt": true,
+        "think": null
+      },
+      "categories": [
+        "whitespace",
+        "tool_schema",
+        "content_diff"
+      ],
+      "spans": [
+        {
+          "category": "whitespace",
+          "hf": "\n",
+          "ollama": "\n\n\n"
+        },
+        {
+          "category": "tool_schema",
+          "hf": "\"name\": \"get_weather\", \"description\": \"",
+          "ollama": "get_weather "
+        },
+        {
+          "category": "tool_schema",
+          "hf": "\", \"parameters\":",
+          "ollama": ""
+        },
+        {
+          "category": "tool_schema",
+          "hf": "\"type\": \"object\", \"properties\":",
+          "ollama": "object <nil> <nil> []"
+        },
+        {
+          "category": "whitespace",
+          "hf": " ",
+          "ollama": ""
+        },
+        {
+          "category": "whitespace",
+          "hf": " ",
+          "ollama": ""
+        },
+        {
+          "category": "content_diff",
+          "hf": "",
+          "ollama": " /think"
+        }
+      ],
+      "hf_tokens": 146,
+      "ollama_tokens": 135,
+      "first_diff_index": 2,
+      "hf_around": "<|im_start|>system\n# Tools\n\n",
+      "ollama_around": "<|im_start|>system\n\n\n# Tools\n\n"
+    }
+  ]
+}

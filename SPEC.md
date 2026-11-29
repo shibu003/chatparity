@@ -38,11 +38,13 @@ must include `ollama_version` and the model `digest`.
 - One run on a `parity_dump.json` written by `dump_helper` from a real trainer
   (`SFTTrainer` + Unsloth's `train_on_responses_only`), checked with `chatparity check`.
 
-**Status (2026-11-28): met only with a stand-in** (`evidence/dod_20261128/`). On an Intel
-Mac, trl 0.21.0 `SFTTrainer` ran 2 CPU steps on a random-weight Qwen3 with the
-`unsloth/Qwen3-0.6B` tokenizer. The masking is the body of
-`unsloth_zoo.dataset_utils.train_on_responses_only`, loaded without the package's
-`__init__` and with one post-check stubbed, because Unsloth needs `torch>=2.4` and there is
-no macOS x86_64 wheel for it. `chatparity check` gave 146 vs 135 tokens (exit 1) for
-`qwen3:0.6b` and `match` (exit 0) for a local model with the HF template. Not covered: the
-`unsloth` package's own import path, its model loader and tokenizer fixes, and real weights.
+**Status (2026-11-28): met on CPU, with a random-weight model** (`evidence/dod_20261128/`).
+
+- `unsloth_linux/`: a linux/amd64 container on an Intel Mac, Unsloth 2026.11.12, trl 1.15.0
+  `SFTTrainer`, `from unsloth.chat_templates import train_on_responses_only`, 2 CPU steps.
+  `chatparity check` gave 146 vs 135 tokens (exit 1) for `qwen3:0.6b` and `match`
+  (exit 0) for a local model that has the HF template.
+- The files one level up are an earlier stand-in run natively on macOS (Unsloth needs
+  `torch>=2.4`, which has no macOS x86_64 wheel). It dumped the same token ids.
+- Not covered: Unsloth's model loader (`FastLanguageModel`) and any tokenizer fixes it
+  applies, real weights, a GPU. The tokenizer was loaded with `AutoTokenizer`.
