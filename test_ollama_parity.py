@@ -1,0 +1,305 @@
+"""Tests for ollama_parity.py. No network, no Ollama, no third-party template files.
+
+  python test_ollama_parity.py                       # unit tests (needs jinja2 + tokenizers)
+  python test_ollama_parity.py golden-render  RESULTS.json HF_HUB_CACHE   # opt-in, needs jinja2 only
+  python test_ollama_parity.py golden-compare RESULTS.json HF_HUB_CACHE   # opt-in, needs tokenizers only
+
+The golden modes replay a survey result file that holds `hf_text` / `ollama_text`
+(written with transformers.apply_chat_template) against tokenizer files already in a
+local Hugging Face hub cache.
+"""
+import hashlib, json, os, re, subprocess, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import ollama_parity as op
+
+fails = []
+
+
+def check(name, ok, detail=""):
+    print("%-4s %s%s" % ("ok" if ok else "FAIL", name, "" if ok else "  " + str(detail)[:300]))
+    if not ok:
+        fails.append(name)
+
+
+def write(d, name, obj):
+    with open(os.path.join(d, name), "w", encoding="utf-8") as f:
+        f.write(obj if isinstance(obj, str) else json.dumps(obj, ensure_ascii=False))
+
+
+# --------------------------------------------------------------- fixtures
+
+TEMPLATE = (
+    "{{ bos_token }}{% for m in messages %}\n"
+    "<|{{ m.role }}|>{{ m.content }}{% if m.tool_calls is defined %}[TC]{% endif %}\n"
+    "{% endfor %}\n"
+    "{% if tools %}TOOLS:{{ tools | tojson }}{% endif %}\n"
+    "{% if enable_thinking is defined and not enable_thinking %}NOTHINK{% endif %}\n"
+    "{% if add_generation_prompt %}<|assistant|>{% endif %}\n"
+)
+TOOLS = [{"name": "f", "d": "東京"}]
+CASES = {"schema": op.SCHEMA_CASES, "tools": {"t": TOOLS}, "cases": [
+    {"id": "plain", "messages": [{"role": "user", "content": "héllo", "tool_calls": None}]},
+    {"id": "tools", "tools": "t", "messages": [{"role": "user", "content": "weather?"}]},
+    {"id": "mt", "tools": "t", "messages": [
+        {"role": "user", "content": "weather?"},
+        {"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "f", "arguments": {"city": "x"}}}]},
+        {"role": "tool", "name": "f", "content": "{}"}]},
+]}
+
+# A tiny WordLevel tokenizer.json written by hand (format of the `tokenizers` library).
+TOKENIZER = {
+    "version": "1.0", "truncation": None, "padding": None,
+    "added_tokens": [{"id": 1, "content": "<s>", "single_word": False, "lstrip": False, "rstrip": False,
+                      "normalized": False, "special": True}],
+    "normalizer": None, "pre_tokenizer": {"type": "Whitespace"}, "post_processor": None, "decoder": None,
+    "model": {"type": "WordLevel", "vocab": {"[UNK]": 0, "<s>": 1, "hello": 2, "world": 3}, "unk_token": "[UNK]"},
+}
+
+
+class FakeOllama:
+    def __init__(self, unsupported=()):
+        self.calls, self.unsupported = [], unsupported
+
+    def call(self, path, body=None):
+        self.calls.append((path, body))
+        if path == "/api/version":
+            return {"version": "9.9.9"}
+        if path == "/api/tags":
+            return {"models": [{"name": "m:1", "model": "m:1", "digest": "d" * 64}]}
+        if path == "/api/ps":
+            return {"models": [{"name": "other:1"}]}
+        if path == "/api/show":
+            return {"template": "{{ .Prompt }}", "capabilities": ["completion", "tools"]}
+        if path == "/api/generate":
+            return {}
+        if path == "/api/chat":
+            if body.get("tools") and "tools" in self.unsupported:
+                return {"error": "registry.ollama.ai/library/m:1 does not support tools"}
+            return {"_debug_info": {"rendered_template": "OL:" + json.dumps(body["messages"])}}
+        return {"error": "unexpected path " + path}
+
+
+# ------------------------------------------------------------------ tests
+
+def test_cases():
+    cases = op.load_cases(CASES)
+    check("cases: tools name resolves to the list", cases[1]["tools"] == TOOLS and cases[0]["tools"] is None)
+    with open(os.path.join(HERE, "cases.json"), encoding="utf-8") as f:
+        default = op.load_cases(json.load(f))
+    check("cases: shipped cases.json loads (3 cases)", [c["id"] for c in default] == ["plain", "tools", "multiturn_tool"])
+    for bad, why in [({"schema": "x", "cases": []}, "wrong schema"),
+                     ({"schema": op.SCHEMA_CASES, "cases": [{"messages": []}]}, "missing id"),
+                     ({"schema": op.SCHEMA_CASES, "cases": [{"id": "a", "tools": "nope", "messages": [{"role": "user", "content": "x"}]}]}, "unknown tools name"),
+                     ({"schema": op.SCHEMA_CASES, "cases": [{"id": "a", "messages": [{"role": "assistant", "content": "", "tool_calls": [
+                         {"type": "function", "function": {"name": "f", "arguments": "{\"city\": \"x\"}"}}]}]}]}, "string arguments")]:
+        try:
+            op.load_cases(bad)
+            check("cases: rejects " + why, False, "no error")
+        except ValueError:
+            check("cases: rejects " + why, True)
+
+
+def test_dialect():
+    msgs = op.load_cases(CASES)[2]["messages"]
+    ol = op.to_ollama_messages(msgs)
+    check("dialect: tool message uses tool_name", ol[2].get("tool_name") == "f" and "name" not in ol[2])
+    check("dialect: tool_calls drop type, keep dict arguments",
+          ol[1]["tool_calls"] == [{"function": {"name": "f", "arguments": {"city": "x"}}}])
+    check("dialect: input not mutated", msgs[2].get("name") == "f")
+
+
+def test_render_hf(d):
+    write(d, "tokenizer_config.json", {"chat_template": "CONFIG", "bos_token": {"content": "<s>", "special": True},
+                                       "eos_token": "</s>"})
+    write(d, "chat_template.jinja", TEMPLATE)
+    r = op.render_hf(op.load_cases(CASES), d, thinks=[False, None])
+    check("hf: schema", r.get("schema") == op.SCHEMA_RENDER)
+    jobs = {(j["case"], j["flags"]["think"]): j for j in r["jobs"]}
+    got = jobs[("tools", False)].get("text")
+    want = '<s><|user|>weather?\nTOOLS:[{"name": "f", "d": "東京"}]NOTHINK<|assistant|>'
+    check("hf: transformers-compatible render (trim/lstrip, tojson ensure_ascii=False, dict bos)", got == want, repr(got))
+    check("hf: chat_template.jinja wins over tokenizer_config", "CONFIG" not in (got or ""))
+    check("hf: think=None does not set enable_thinking", "NOTHINK" not in jobs[("tools", None)]["text"])
+    check("hf: None-valued keys dropped before render", "[TC]" not in jobs[("plain", None)]["text"])
+    check("hf: flags recorded", jobs[("tools", False)]["flags"] == {"add_generation_prompt": True, "think": False})
+    meta = r["hf"]
+    check("hf: template sha256 recorded", meta.get("template_sha256") == hashlib.sha256(TEMPLATE.encode()).hexdigest())
+    check("hf: bos/eos recorded", (meta.get("bos_token"), meta.get("eos_token")) == ("<s>", "</s>"))
+    check("hf: template variables recorded", {"tools", "enable_thinking", "messages"} <= set(meta.get("template_variables") or []))
+    check("hf: cases sha256 recorded", len(r.get("cases_sha256") or "") == 64)
+    check("hf: no ollama model in the HF render", "ollama" not in r and "tag" not in meta)
+    check("hf: local path not written", d not in json.dumps(r, ensure_ascii=False), meta.get("source"))
+    # template from tokenizer_config only, raising: the job records an error, the run continues
+    d2 = os.path.join(d, "raise")
+    os.mkdir(d2)
+    write(d2, "tokenizer_config.json", {"chat_template": "{{ raise_exception('nope') }}"})
+    r2 = op.render_hf(op.load_cases(CASES), d2)
+    check("hf: raise_exception becomes a job error", all("nope" in (j.get("error") or "") for j in r2["jobs"]), r2["jobs"][:1])
+    return r
+
+
+def test_render_ollama():
+    fake = FakeOllama(unsupported=("tools",))
+    r = op.render_ollama(op.load_cases(CASES), "m:1", fake, thinks=[True, None])
+    o = r["ollama"]
+    check("ollama: version, tag, full digest, template sha recorded",
+          (o.get("version"), o.get("tag"), o.get("digest"), o.get("template_sha256")) ==
+          ("9.9.9", "m:1", "d" * 64, hashlib.sha256(b"{{ .Prompt }}").hexdigest()), o)
+    chats = [b for p, b in fake.calls if p == "/api/chat"]
+    check("ollama: render-only requests", chats and all(b.get("_debug_render_only") is True for b in chats))
+    check("ollama: think sent only when set", any(b.get("think") is True for b in chats) and any("think" not in b for b in chats))
+    check("ollama: messages in Ollama dialect", any('"tool_name": "f"' in json.dumps(b["messages"]) for b in chats))
+    check("ollama: other runners unloaded first", ("/api/generate", {"model": "other:1", "keep_alive": 0}) in fake.calls)
+    paths = {p for p, _ in fake.calls}
+    check("ollama: only read/render endpoints used (no pull/delete)", paths <= {"/api/version", "/api/tags", "/api/ps", "/api/show", "/api/generate", "/api/chat"}, paths)
+    errs = [j for j in r["jobs"] if j.get("error")]
+    check("ollama: unsupported tools recorded as job error", errs and all("does not support" in j["error"] for j in errs))
+    return r
+
+
+def test_compare(d, hf):
+    tok = os.path.join(d, "tokenizer.json")
+    write(d, "tokenizer.json", TOKENIZER)
+    hf = json.loads(json.dumps(hf))
+    for j in hf["jobs"]:
+        j["text"] = "<s> hello world"
+    ol = {"schema": op.SCHEMA_RENDER, "cases_sha256": hf["cases_sha256"],
+          "ollama": {"tag": "m:1", "version": "9.9.9", "digest": "d" * 64, "template_sha256": "t" * 64},
+          "jobs": [dict(j, text="hello world") for j in hf["jobs"]]}
+    ol["jobs"][-1] = {"case": ol["jobs"][-1]["case"], "flags": ol["jobs"][-1]["flags"], "error": "x does not support tools"}
+    res = op.compare(hf, ol, tok)
+    check("compare: schema", res.get("schema") == op.SCHEMA_RESULT)
+    check("compare: tokenizer sha256 = file bytes", res.get("tokenizer_sha256") == hashlib.sha256(open(tok, "rb").read()).hexdigest())
+    check("compare: both sides' hashes carried", res["hf"].get("template_sha256") == hf["hf"]["template_sha256"]
+          and res["ollama"].get("digest") == "d" * 64)
+    c0 = res["cases"][0]
+    check("compare: token counts via tokenizers", (c0.get("hf_tokens"), c0.get("ollama_tokens"), c0.get("first_diff_index")) == (3, 2, 0), c0)
+    check("compare: bos difference classified", c0.get("categories") == ["bos_eos"], c0.get("categories"))
+    check("compare: ollama 'does not support' -> error_unsupported", res["cases"][-1].get("categories") == ["error_unsupported"])
+    check("compare: local tokenizer path not written", d not in json.dumps(res, ensure_ascii=False))
+    try:
+        op.compare(hf, dict(ol, cases_sha256="0" * 64), tok)
+        check("compare: refuses renders from different cases files", False, "no error")
+    except ValueError:
+        check("compare: refuses renders from different cases files", True)
+    return tok
+
+
+def test_classify():
+    u, bos = "What is the weather in Tokyo right now?", "<s>"
+    base = "<|im_start|>system\n# Tools\n{\"name\": \"get_weather\"}<|im_end|>\n<|im_start|>user\n" + u + "<|im_end|>\n<|im_start|>assistant\n"
+    for hf, ol, want, tools in [
+        (base, base, ["match"], True),
+        (base, base.replace("system\n", "system\n\n\n"), ["whitespace"], True),
+        ("Today Date: 26 Nov 2026\n" + base, "Today Date: 01 Jan 2025\n" + base, ["dynamic_content"], True),
+        (base, base.replace('{"name": "get_weather"}', "{get_weather map[city:string]}"), ["tool_schema"], True),
+        (base, base.replace(u, u + " /think"), ["text_injected"], True),
+        (bos + base, bos + bos + base, ["bos_eos"], True),
+        ("<|user|>\nhi<|end|>\n", "<|system|>\nBe nice.<|end|>\n<|user|>\nhi<|end|>\n", ["system_wrapper"], False),
+    ]:
+        got, _ = op.classify(hf, ol, u if tools else "hi", tools, bos, "</s>")
+        check("classify: %s" % want[0], got == want, got)
+
+
+def test_dependency_split(d, hf_dir, tok):
+    """Each stage must run with the other stage's library absent (not just import)."""
+    hf_json, ol_json = os.path.join(d, "hf.json"), os.path.join(d, "ol.json")
+    code = ("import sys, json; sys.path.insert(0, %r); sys.modules[%r] = None\n"
+            "import ollama_parity as op\n%s")
+    render = "r = op.render_hf(op.load_cases(json.load(open(%r))), %r, thinks=[False]); json.dump(r, open(%r, 'w'))" % (
+        os.path.join(d, "cases.json"), hf_dir, hf_json)
+    write(d, "cases.json", CASES)
+    p = subprocess.run([sys.executable, "-c", code % (HERE, "tokenizers", render)], capture_output=True, text=True)
+    check("split: render_hf runs with tokenizers blocked", p.returncode == 0 and os.path.exists(hf_json), p.stderr[-300:])
+    if p.returncode:
+        return
+    hf = json.load(open(hf_json))
+    for j in hf["jobs"]:
+        j["text"] = "<s> hello"
+    json.dump(hf, open(hf_json, "w"))
+    json.dump({"schema": op.SCHEMA_RENDER, "cases_sha256": hf["cases_sha256"], "ollama": {"tag": "m:1"},
+               "jobs": [dict(j, text="hello") for j in hf["jobs"]]}, open(ol_json, "w"))
+    cmp_ = "r = op.compare(json.load(open(%r)), json.load(open(%r)), %r); print(r['cases'][0]['hf_tokens'])" % (hf_json, ol_json, tok)
+    p = subprocess.run([sys.executable, "-c", code % (HERE, "jinja2", cmp_)], capture_output=True, text=True)
+    check("split: compare runs with jinja2 blocked", p.returncode == 0 and p.stdout.strip() == "2", (p.stdout + p.stderr)[-300:])
+
+
+def test_cli(d, hf_dir):
+    out = os.path.join(d, "cli_hf.json")
+    write(d, "cases.json", CASES)
+    rc = op.main(["render-hf", "--hf", hf_dir, "--cases", os.path.join(d, "cases.json"), "--out", out])
+    check("cli: render-hf writes a render file", rc == 0 and json.load(open(out)).get("schema") == op.SCHEMA_RENDER)
+
+
+def unit():
+    with tempfile.TemporaryDirectory() as d:
+        test_cases()
+        test_dialect()
+        test_classify()
+        hf_dir = os.path.join(d, "hf")
+        os.mkdir(hf_dir)
+        hf = test_render_hf(hf_dir)
+        test_render_ollama()
+        tok = test_compare(d, hf)
+        test_dependency_split(d, hf_dir, tok)
+        test_cli(d, hf_dir)
+    print("FAILED %d" % len(fails) if fails else "ALL OK")
+    return 1 if fails else 0
+
+
+# ----------------------------------------------------------- golden (opt-in)
+
+DATE = re.compile(r"\d{1,2} [A-Z][a-z]{2} \d{4}")
+
+
+def _golden_models(results, cache):
+    for m in json.load(open(results))["models"]:
+        rev = (m.get("hf_meta") or {}).get("revision")
+        snap = os.path.join(cache, "models--" + m["hf"].replace("/", "--"), "snapshots", rev or "")
+        yield m, snap
+
+
+def golden_render(results, cache):
+    with open(os.path.join(HERE, "cases.json"), encoding="utf-8") as f:
+        cases = op.load_cases(json.load(f))
+    bad = 0
+    for m, snap in _golden_models(results, cache):
+        stored = [c for c in m["cases"] if "hf_text" in c]
+        thinks = sorted({c["think"] for c in stored}, key=str)
+        r = op.render_hf(cases, snap, thinks=thinks)
+        jobs = {(j["case"], j["flags"]["think"]): j for j in r["jobs"]}
+        n = 0
+        for c in stored:
+            got = jobs[(c["case"], c["think"])].get("text") or ""
+            if DATE.sub("<D>", got) != DATE.sub("<D>", c["hf_text"]):
+                n += 1
+        bad += n
+        print("%-4s %-40s %d/%d renders byte-equal (dates masked)" % ("ok" if not n else "FAIL", m["hf"], len(stored) - n, len(stored)))
+    return 1 if bad else 0
+
+
+def golden_compare(results, cache):
+    bad = 0
+    for m, snap in _golden_models(results, cache):
+        tok = os.path.join(snap, "tokenizer.json")
+        n = total = 0
+        for c in m["cases"]:
+            if "hf_text" not in c:
+                continue
+            total += 1
+            got = op.token_diff(op.load_tokenizer(tok)[0], c["hf_text"], c["ollama_text"])
+            if (got["hf_tokens"], got["ollama_tokens"], got["first_diff_index"]) != (c["hf_tokens"], c["ollama_tokens"], c["first_diff_index"]):
+                n += 1
+                print("     %s think=%s got %s want %s" % (c["case"], c["think"], (got["hf_tokens"], got["ollama_tokens"], got["first_diff_index"]),
+                                                     (c["hf_tokens"], c["ollama_tokens"], c["first_diff_index"])))
+        bad += n
+        print("%-4s %-40s %d/%d token counts + first diff equal" % ("ok" if not n else "FAIL", m["hf"], total - n, total))
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 4 and sys.argv[1] in ("golden-render", "golden-compare"):
+        sys.exit((golden_render if sys.argv[1] == "golden-render" else golden_compare)(sys.argv[2], sys.argv[3]))
+    sys.exit(unit())

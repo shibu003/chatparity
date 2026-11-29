@@ -1,0 +1,41 @@
+{
+  "schema": "ollama-parity.cases/0.1",
+  "tools": {
+    "weather": [
+      {
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "description": "Get the current weather for a city.",
+          "parameters": {
+            "type": "object",
+            "properties": {"city": {"type": "string", "description": "City name"}},
+            "required": ["city"]
+          }
+        }
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "plain",
+      "messages": [{"role": "user", "content": "What is the capital of France?"}]
+    },
+    {
+      "id": "tools",
+      "tools": "weather",
+      "messages": [{"role": "user", "content": "What is the weather in Tokyo right now?"}]
+    },
+    {
+      "id": "multiturn_tool",
+      "tools": "weather",
+      "messages": [
+        {"role": "user", "content": "What is the weather in Tokyo right now?"},
+        {"role": "assistant", "content": "", "tool_calls": [
+          {"type": "function", "function": {"name": "get_weather", "arguments": {"city": "Tokyo"}}}
+        ]},
+        {"role": "tool", "name": "get_weather", "content": "{\"temp_c\": 18, \"condition\": \"cloudy\"}"}
+      ]
+    }
+  ]
+}
