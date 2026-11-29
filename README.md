@@ -1,7 +1,7 @@
-# ollama-parity
+# tokparity
 
 Does the prompt Ollama builds match the one the model's Hugging Face chat template builds?
-`ollama-parity` renders the same conversations both ways, diffs the two strings, counts
+`tokparity` renders the same conversations both ways, diffs the two strings, counts
 tokens with the model's own tokenizer, and puts each difference into a coarse category.
 It reports differences. It does not say why they exist and does not propose fixes.
 
@@ -100,6 +100,14 @@ differently, and nothing tells you. Seeing the drift used to mean hand-diffing t
 strings per model, per flag, per conversation. This tool does that diff and keeps the
 evidence: both strings' hashes, the flags, the Ollama version, and the model digest.
 
+## Install
+
+Python 3.9 or later. From a clone of this repository:
+
+```sh
+pip install .        # installs the `tokparity` command
+```
+
 ## Use
 
 Three stages, each with its own dependency:
@@ -111,9 +119,9 @@ Three stages, each with its own dependency:
 | `compare` | both render files + `tokenizer.json` | `tokenizers` |
 
 ```sh
-python ollama_parity.py render-hf --hf Qwen/Qwen3-0.6B --think false --think true --out hf.json
-python ollama_parity.py render-ollama --model qwen3:0.6b --think false --think true --out ol.json
-python ollama_parity.py compare hf.json ol.json --out result.json   # exit 1 = substantive difference
+tokparity render-hf --hf Qwen/Qwen3-0.6B --think false --think true --out hf.json
+tokparity render-ollama --model qwen3:0.6b --think false --think true --out ol.json
+tokparity compare hf.json ol.json --out result.json   # exit 1 = substantive difference
 ```
 
 - `--hf` takes a Hub repo id or a local directory. Gated repos read `HF_TOKEN` from
@@ -133,7 +141,7 @@ python ollama_parity.py compare hf.json ol.json --out result.json   # exit 1 = s
 
 ### Cases
 
-`cases.json` holds the conversations, written once in Hugging Face message form.
+`tokparity/cases.json` (the default for `--cases`) holds the conversations, written once in Hugging Face message form.
 `render-ollama` converts them to Ollama's form: a tool message's `name` becomes
 `tool_name`, and `tool_calls` drop `type`.
 
@@ -162,7 +170,7 @@ Local paths are never written; a local directory is recorded as `local:<dirname>
 ## Test
 
 ```sh
-python test_ollama_parity.py    # needs jinja2 + tokenizers; no network, no Ollama
+python test_parity.py    # needs jinja2 + tokenizers; no network, no Ollama
 ```
 
 Each stage is also run in a subprocess with the other stage's library blocked.

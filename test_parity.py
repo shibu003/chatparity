@@ -1,8 +1,8 @@
-"""Tests for ollama_parity.py. No network, no Ollama, no third-party template files.
+"""Tests for tokparity. No network, no Ollama, no third-party template files.
 
-  python test_ollama_parity.py                       # unit tests (needs jinja2 + tokenizers)
-  python test_ollama_parity.py golden-render  RESULTS.json HF_HUB_CACHE   # opt-in, needs jinja2 only
-  python test_ollama_parity.py golden-compare RESULTS.json HF_HUB_CACHE   # opt-in, needs tokenizers only
+  python test_parity.py                       # unit tests (needs jinja2 + tokenizers)
+  python test_parity.py golden-render  RESULTS.json HF_HUB_CACHE   # opt-in, needs jinja2 only
+  python test_parity.py golden-compare RESULTS.json HF_HUB_CACHE   # opt-in, needs tokenizers only
 
 The golden modes replay a survey result file that holds `hf_text` / `ollama_text`
 (written with transformers.apply_chat_template) against tokenizer files already in a
@@ -12,7 +12,7 @@ import hashlib, json, os, re, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import ollama_parity as op
+import tokparity as op
 
 fails = []
 
@@ -86,7 +86,7 @@ class FakeOllama:
 def test_cases():
     cases = op.load_cases(CASES)
     check("cases: tools name resolves to the list", cases[1]["tools"] == TOOLS and cases[0]["tools"] is None)
-    with open(os.path.join(HERE, "cases.json"), encoding="utf-8") as f:
+    with open(os.path.join(op.HERE, "cases.json"), encoding="utf-8") as f:
         default = op.load_cases(json.load(f))
     check("cases: shipped cases.json loads (3 cases)", [c["id"] for c in default] == ["plain", "tools", "multiturn_tool"])
     for bad, why in [({"schema": "x", "cases": []}, "wrong schema"),
@@ -224,11 +224,11 @@ def test_dependency_split(d, hf_dir, tok):
     """Each stage must run with the other stage's library absent (not just import)."""
     hf_json, ol_json = os.path.join(d, "hf.json"), os.path.join(d, "ol.json")
     code = ("import sys, json; sys.path.insert(0, %r); sys.modules[%r] = None\n"
-            "import ollama_parity as op\n%s")
+            "import %s as op\n%s")
     render = "r = op.render_hf(op.load_cases(json.load(open(%r))), %r, thinks=[False]); json.dump(r, open(%r, 'w'))" % (
         os.path.join(d, "cases.json"), hf_dir, hf_json)
     write(d, "cases.json", CASES)
-    p = subprocess.run([sys.executable, "-c", code % (HERE, "tokenizers", render)], capture_output=True, text=True)
+    p = subprocess.run([sys.executable, "-c", code % (HERE, "tokenizers", op.__name__, render)], capture_output=True, text=True)
     check("split: render_hf runs with tokenizers blocked", p.returncode == 0 and os.path.exists(hf_json), p.stderr[-300:])
     if p.returncode:
         return
@@ -239,7 +239,7 @@ def test_dependency_split(d, hf_dir, tok):
     json.dump({"schema": op.SCHEMA_RENDER, "cases_sha256": hf["cases_sha256"], "ollama": {"tag": "m:1"},
                "jobs": [dict(j, text="hello") for j in hf["jobs"]]}, open(ol_json, "w"))
     cmp_ = "r = op.compare(json.load(open(%r)), json.load(open(%r)), %r); print(r['cases'][0]['hf_tokens'])" % (hf_json, ol_json, tok)
-    p = subprocess.run([sys.executable, "-c", code % (HERE, "jinja2", cmp_)], capture_output=True, text=True)
+    p = subprocess.run([sys.executable, "-c", code % (HERE, "jinja2", op.__name__, cmp_)], capture_output=True, text=True)
     check("split: compare runs with jinja2 blocked", p.returncode == 0 and p.stdout.strip() == "2", (p.stdout + p.stderr)[-300:])
 
 
@@ -248,6 +248,23 @@ def test_cli(d, hf_dir):
     write(d, "cases.json", CASES)
     rc = op.main(["render-hf", "--hf", hf_dir, "--cases", os.path.join(d, "cases.json"), "--out", out])
     check("cli: render-hf writes a render file", rc == 0 and json.load(open(out)).get("schema") == op.SCHEMA_RENDER)
+
+
+def test_entry_point():
+    """The console script declared in pyproject.toml points at a callable whose --help exits 0."""
+    with open(os.path.join(HERE, "pyproject.toml"), encoding="utf-8") as f:
+        toml = f.read()  # ponytail: regex, not tomllib (3.11+); the floor is 3.9
+    version = re.search(r'^version = "([^"]+)"', toml, re.M).group(1)
+    check("entry: pyproject version = VERSION", version == op.VERSION, (version, op.VERSION))
+    target = re.search(r'^\[project\.scripts\]\n[\w-]+ = "([\w.]+):(\w+)"', toml, re.M)
+    check("entry: [project.scripts] declares module:function", target, toml)
+    if not target:
+        return
+    code = "import sys; sys.path.insert(0, %r); from %s import %s as f; sys.argv = ['x', '--help']; sys.exit(f())" % (
+        (HERE,) + target.groups())
+    p = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    check("entry: target imports, is callable, --help exits 0", p.returncode == 0 and "render-hf" in p.stdout,
+          p.stderr[-300:])
 
 
 def unit():
@@ -263,6 +280,7 @@ def unit():
         tok = test_compare(d, hf)
         test_dependency_split(d, hf_dir, tok)
         test_cli(d, hf_dir)
+        test_entry_point()
     print("FAILED %d" % len(fails) if fails else "ALL OK")
     return 1 if fails else 0
 
@@ -280,7 +298,7 @@ def _golden_models(results, cache):
 
 
 def golden_render(results, cache):
-    with open(os.path.join(HERE, "cases.json"), encoding="utf-8") as f:
+    with open(os.path.join(op.HERE, "cases.json"), encoding="utf-8") as f:
         cases = op.load_cases(json.load(f))
     bad = 0
     for m, snap in _golden_models(results, cache):
@@ -299,7 +317,7 @@ def golden_render(results, cache):
 
 
 def golden_compare(results, cache):
-    with open(os.path.join(HERE, "cases.json"), encoding="utf-8") as f:
+    with open(os.path.join(op.HERE, "cases.json"), encoding="utf-8") as f:
         cases = {c["id"]: c for c in op.load_cases(json.load(f))}
     bad = 0
     for m, snap in _golden_models(results, cache):

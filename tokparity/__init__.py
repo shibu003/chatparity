@@ -1,5 +1,4 @@
-#!/usr/bin/env python3
-"""ollama-parity: diff the prompt Ollama renders against the Hugging Face chat template.
+"""tokparity: diff the prompt Ollama renders against the Hugging Face chat template.
 
 Three stages, each with its own dependency:
 
@@ -11,9 +10,9 @@ This measures TEMPLATE RENDERING only. Tokenization done inside the Ollama runti
 (for example a BOS token added outside the template) is a separate layer and is not
 visible here. Categories are heuristics; no cause is asserted and no fix is proposed.
 
-  python ollama_parity.py render-hf --hf Qwen/Qwen3-0.6B --think false --think true --out hf.json
-  python ollama_parity.py render-ollama --model qwen3:0.6b --think false --think true --out ol.json
-  python ollama_parity.py compare hf.json ol.json --out result.json
+  tokparity render-hf --hf Qwen/Qwen3-0.6B --think false --think true --out hf.json
+  tokparity render-ollama --model qwen3:0.6b --think false --think true --out ol.json
+  tokparity compare hf.json ol.json --out result.json
 """
 import argparse, difflib, hashlib, json, os, re, sys, urllib.error, urllib.parse, urllib.request
 
@@ -466,7 +465,3 @@ def main(argv=None):
 def _dump(obj, path):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(obj, f, ensure_ascii=False, indent=2)
-
-
-if __name__ == "__main__":
-    sys.exit(main())
