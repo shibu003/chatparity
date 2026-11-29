@@ -415,6 +415,43 @@ def test_dump_and_check():
             pass
 
 
+def test_check_exit_codes():
+    """`check` exits 0 with no difference, 1 on a substantive one (or a --strict one), 2 when no case
+    could be compared at all. A date line on one side only is a warning: 0, and 1 only with --strict."""
+    import tokenizers
+    with tempfile.TemporaryDirectory() as d:
+        tok = os.path.join(d, "tokenizer.json")
+        write(d, "tokenizer.json", TOKENIZER)
+        enc = tokenizers.Tokenizer.from_file(tok)
+
+        class Fake(FakeOllama):
+            def call(self, path, body=None):
+                if path == "/api/chat":
+                    return {"error": "boom"} if self.text is None else {"_debug_info": {"rendered_template": self.text}}
+                return super().call(path, body)
+
+        fake, real = Fake(), op.Ollama
+        op.Ollama = lambda *a, **kw: fake
+        try:
+            for name, hf, ol, want in [
+                ("match", "hello world", "hello world", (0, 0)),
+                ("content_diff", "<s> world", "<s> hello", (1, 1)),
+                ("date on one side", "Today Date: 28 Nov 2026\nhello world", "hello world", (0, 1)),
+                ("every case an error", "hello world", None, (2, 2)),
+            ]:
+                write(d, "dump.json", {"schema": "chatparity.dump/0.1", "model_id": "local-tok", "trainer": "T",
+                                       "messages": [{"role": "user", "content": "hello"}], "tools": None, "think": None,
+                                       "bos_token": "<s>", "eos_token": None, "train_prefix_text": hf,
+                                       "train_prefix_ids": enc.encode(hf, add_special_tokens=False).ids})
+                fake.text = ol
+                args = ["check", os.path.join(d, "dump.json"), "--model", "m:1", "--tokenizer", tok,
+                        "--out", os.path.join(d, "res.json")]
+                got = (op.main(args), op.main(args + ["--strict"]))
+                assert got == want, (name, got, want)
+        finally:
+            op.Ollama = real
+
+
 def test_unit():
     """The older checks, which print one line each."""
     del fails[:]
@@ -438,7 +475,7 @@ def unit():
         t_cli(d, hf_dir)
         t_entry_point()
     for f in (test_json_key_order, test_special_token_outside_leading_bos_is_substantive,
-              test_diff_spans_are_whole_tokens, test_no_cache, test_dump_and_check):
+              test_diff_spans_are_whole_tokens, test_no_cache, test_dump_and_check, test_check_exit_codes):
         try:
             f()
             check(f.__name__, True)

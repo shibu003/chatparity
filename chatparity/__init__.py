@@ -560,6 +560,9 @@ def main(argv=None):
         for r in res["cases"]:
             n = " (%s vs %s tokens)" % (r["hf_tokens"], r["ollama_tokens"]) if "hf_tokens" in r and r["categories"] != ["match"] else ""
             print("%s think=%s: %s%s" % (r["case"], json.dumps(r["flags"]["think"]), "+".join(r["categories"]), n))
+        if all("errors" in r for r in res["cases"]):
+            print("error: no case could be compared (every case is error_*)", file=sys.stderr)
+            return 2
         warned = sorted({c for r in res["cases"] for c in r["categories"] if c in WARNINGS})
         if warned and not a.strict:
             print("warning: %s (not counted; --strict to fail)" % ", ".join(warned), file=sys.stderr)

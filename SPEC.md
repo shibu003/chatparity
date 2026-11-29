@@ -20,12 +20,15 @@
   an escape (`\u6771` for a letter) stays substantive.
 - Differing spans are cut on token boundaries: words, `<...>` markers, punctuation.
 - Categories are heuristics.
-- `error_*` (a side could not render a case) does not change the exit code.
+- `error_*` (a side could not render a case) does not change the exit code while at least one
+  case was compared. When every case is `error_*`, the exit code is `2`.
 
-## Exit code of `compare`
+## Exit code of `compare` and `check`
 
-`1` when any case has a category marked "yes"; with `--strict`, any category in the
-table. Otherwise `0`, with a `warning:` line on stderr naming any `--strict` category.
+- `2` when no case could be compared (every case is `error_*`), with an `error:` line on stderr.
+- `1` when any case has a category marked "yes"; with `--strict`, any category in the table.
+- Otherwise `0`, with a `warning:` line on stderr naming any `--strict` category. A date line
+  on one side only (`dynamic_content`) is such a warning: `0`, and `1` only with `--strict`.
 
 ## Cache
 
