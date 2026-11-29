@@ -169,7 +169,7 @@ chatparity render-hf --hf Qwen/Qwen3-0.6B --think false --think true --out hf.js
 chatparity render-ollama --model qwen3:0.6b --think false --think true --out ol.json
 chatparity compare hf.json ol.json --out result.json   # exit 1 = substantive difference
 # --strict: also exit 1 on json_key_order, whitespace, bos_eos, dynamic_content
-# exit 2 = no case could be compared (every case is error_*); 0 = no counted difference
+# exit 2 = no case could be compared (every case is error_*), or the run failed; 0 = no counted difference
 ```
 
 - `--hf` takes a Hub repo id or a local directory. Gated repos read `HF_TOKEN` from
@@ -209,7 +209,9 @@ chatparity check parity_dump.json --model qwen3:0.6b --out result.json
 
 Exit codes are the same as `compare`: `0` no counted difference, `1` a substantive one (or,
 with `--strict`, any; a date line on one side only is a warning, `1` only with `--strict`),
-`2` when Ollama could not render the case at all.
+`2` when Ollama could not render the case at all, or the run failed (Ollama unreachable, HTTP error,
+timeout, broken or missing input file): one `error:` line on stderr. `render-hf` and
+`render-ollama` also exit `2` when they fail.
 
 ### Cases
 

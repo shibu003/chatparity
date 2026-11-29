@@ -452,6 +452,69 @@ def test_check_exit_codes():
             op.Ollama = real
 
 
+def test_runtime_errors_exit_2():
+    """A run that fails (no Ollama, timeout, broken JSON, missing file) must not look like a
+    difference: exit 2 and one `error:` line, no traceback. Ctrl-C is not swallowed."""
+    import socket
+    import tokenizers
+    code = "import sys; sys.path.insert(0, %r); import chatparity; sys.exit(chatparity.main(sys.argv[1:]))" % HERE
+    with tempfile.TemporaryDirectory() as d:
+        p = lambda name: os.path.join(d, name)
+        write(d, "tokenizer.json", TOKENIZER)
+        ids = tokenizers.Tokenizer.from_file(p("tokenizer.json")).encode("hello world", add_special_tokens=False).ids
+        write(d, "dump.json", {"schema": "chatparity.dump/0.1", "model_id": "local-tok", "trainer": "T",
+                               "messages": [{"role": "user", "content": "hello"}], "tools": None, "think": None,
+                               "bos_token": "<s>", "eos_token": None, "train_prefix_text": "hello world",
+                               "train_prefix_ids": ids})
+        write(d, "broken.json", "{not json")
+        write(d, "bad_tok.json", "{}")
+        render = {"schema": op.SCHEMA_RENDER, "cases_sha256": "a", "hf": {}, "jobs": []}
+        write(d, "a.json", render)
+        write(d, "b.json", dict(render, cases_sha256="b"))
+        closed = socket.socket()
+        closed.bind(("127.0.0.1", 0))
+        refused = "http://127.0.0.1:%d" % closed.getsockname()[1]
+        closed.close()
+        silent = socket.socket()  # accepts the connection, never answers
+        silent.bind(("127.0.0.1", 0))
+        silent.listen(1)
+        slow = "http://127.0.0.1:%d" % silent.getsockname()[1]
+        chk = ["check", p("dump.json"), "--model", "m:1", "--tokenizer", p("tokenizer.json"), "--out", p("res.json")]
+        cmp_ = ["--tokenizer", p("tokenizer.json"), "--out", p("res.json")]
+        try:
+            for name, args in [
+                ("check: connection refused", chk + ["--ollama-url", refused]),
+                ("check: timeout", chk + ["--ollama-url", slow, "--timeout", "1"]),
+                ("check: broken dump", ["check", p("broken.json")] + chk[2:]),
+                ("compare: broken tokenizer", ["compare", p("a.json"), p("a.json"), "--tokenizer", p("bad_tok.json"),
+                                               "--out", p("res.json")]),
+                ("compare: broken render", ["compare", p("broken.json"), p("a.json")] + cmp_),
+                ("compare: missing file", ["compare", p("none.json"), p("a.json")] + cmp_),
+                ("compare: different cases", ["compare", p("a.json"), p("b.json")] + cmp_),
+                ("render-ollama: connection refused", ["render-ollama", "--model", "m:1", "--out", p("res.json"),
+                                                       "--ollama-url", refused]),
+            ]:
+                r = subprocess.run([sys.executable, "-c", code] + args, capture_output=True, text=True, timeout=60,
+                                   env=dict(os.environ, no_proxy="127.0.0.1"))
+                lines = r.stderr.strip().splitlines()
+                assert r.returncode == 2 and len(lines) == 1 and lines[0].startswith("error: "), (
+                    name, r.returncode, r.stderr[-300:])
+        finally:
+            silent.close()
+
+    def interrupt(*a, **kw):
+        raise KeyboardInterrupt
+
+    real, op.render_ollama = op.render_ollama, interrupt
+    try:
+        op.main(["render-ollama", "--model", "m:1", "--out", os.devnull])
+        raise AssertionError("KeyboardInterrupt was swallowed")
+    except KeyboardInterrupt:
+        pass
+    finally:
+        op.render_ollama = real
+
+
 def test_unit():
     """The older checks, which print one line each."""
     del fails[:]
@@ -475,7 +538,8 @@ def unit():
         t_cli(d, hf_dir)
         t_entry_point()
     for f in (test_json_key_order, test_special_token_outside_leading_bos_is_substantive,
-              test_diff_spans_are_whole_tokens, test_no_cache, test_dump_and_check, test_check_exit_codes):
+              test_diff_spans_are_whole_tokens, test_no_cache, test_dump_and_check, test_check_exit_codes,
+              test_runtime_errors_exit_2):
         try:
             f()
             check(f.__name__, True)

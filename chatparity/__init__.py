@@ -14,7 +14,7 @@ visible here. Categories are heuristics; no cause is asserted and no fix is prop
   chatparity render-ollama --model qwen3:0.6b --think false --think true --out ol.json
   chatparity compare hf.json ol.json --out result.json
 """
-import argparse, difflib, hashlib, itertools, json, os, re, sys, urllib.error, urllib.parse, urllib.request
+import argparse, difflib, hashlib, http.client, itertools, json, os, re, sys, urllib.error, urllib.parse, urllib.request
 
 VERSION = "0.1.0"
 SCHEMA_CASES = "ollama-parity.cases/0.1"
@@ -438,7 +438,11 @@ def load_tokenizer(source, revision=None, token=None):
     data = open(source, "rb").read() if os.path.isfile(source) else fetch(source, "tokenizer.json", revision, token)
     if data is None:
         raise ValueError("no tokenizer.json in %s" % source_label(source))
-    return Tokenizer.from_str(data.decode()), sha256(data)
+    text = data.decode()
+    try:
+        return Tokenizer.from_str(text), sha256(data)
+    except Exception as e:  # tokenizers raises a bare Exception
+        raise ValueError("cannot load tokenizer.json from %s: %s" % (source_label(source), e)) from e
 
 
 def token_diff(tokenizer, hf_text, ollama_text):
@@ -516,6 +520,17 @@ def _think(v):
 
 
 def main(argv=None):
+    """Exit 1 means "the prompts differ", so a run that fails exits 2 with one line instead."""
+    try:
+        return _run(argv)
+    # network and files (OSError, HTTPException), bad JSON or input (ValueError, KeyError),
+    # Ollama refusing the model (RuntimeError), a stage's library missing (ImportError)
+    except (OSError, http.client.HTTPException, ValueError, KeyError, RuntimeError, ImportError) as e:
+        print("error: %s: %s" % (type(e).__name__, " ".join(str(e).split())[:300]), file=sys.stderr)
+        return 2
+
+
+def _run(argv):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("render-hf", "render-ollama"):

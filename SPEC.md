@@ -26,6 +26,8 @@
 ## Exit code of `compare` and `check`
 
 - `2` when no case could be compared (every case is `error_*`), with an `error:` line on stderr.
+- `2` also when the run fails (network, HTTP error, timeout, broken or missing file, bad input), with
+  one `error:` line on stderr and no traceback. The `render-*` commands do the same.
 - `1` when any case has a category marked "yes"; with `--strict`, any category in the table.
 - Otherwise `0`, with a `warning:` line on stderr naming any `--strict` category. A date line
   on one side only (`dynamic_content`) is such a warning: `0`, and `1` only with `--strict`.
