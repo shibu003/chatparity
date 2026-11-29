@@ -1,14 +1,14 @@
-"""Re-check four rendering findings of Ollama 0.32.9 on another version, plus a granite raw experiment.
+"""Re-check four rendering findings of Ollama 0.32.9 on another version, plus a raw experiment (granite, qwen3 as control).
 
   python evidence/upstream_recheck.py selftest SURVEY.json     # offline: detectors vs the 0.32.9 strings
-  python evidence/upstream_recheck.py hf SNAPSHOT_DIR           # needs transformers; condition B prompts
+  python evidence/upstream_recheck.py hf granite|qwen3 SNAPSHOT_DIR  # needs transformers; condition B prompts
   python evidence/upstream_recheck.py render SURVEY.json        # Ollama, _debug_render_only, 1 model at a time
-  python evidence/upstream_recheck.py granite                   # Ollama, real generation
+  python evidence/upstream_recheck.py raw granite|qwen3          # Ollama, real generation
 
 SURVEY.json is the 0.32.9 survey result (parity_results_1128_all.json, not in this repository).
 Never pulls or deletes a model. Local paths are stripped from every saved response.
 
-granite conditions: A = /api/chat with tools; B = HF template string via /api/generate raw;
+Raw conditions: A = /api/chat with tools; B = HF template string via /api/generate raw;
 C = Ollama's own rendered string via /api/generate raw. A vs C isolates the parser, B vs C the template.
 """
 import json, os, re, sys
@@ -21,7 +21,9 @@ DATE = "20261128"
 CASES = op.load_cases(json.load(open(os.path.join(op.HERE, "cases.json"), encoding="utf-8")))
 BY_ID = {c["id"]: c for c in CASES}
 TOOLS = BY_ID["tools"]["tools"]
-HF_PROMPTS = os.path.join(HERE, "granite_hf_prompts_%s.json" % DATE)
+# think follows the 0.32.9 experiment: qwen3 with thinking off on both sides
+RAW = {"granite": {"tag": "granite3.1-dense:2b", "hf": "ibm-granite/granite-3.1-2b-instruct", "think": None},
+       "qwen3": {"tag": "qwen3:0.6b", "hf": "Qwen/Qwen3-0.6B", "think": False}}
 QUESTIONS = {"tokyo": "東京の天気を教えて", "osaka": "大阪の現在の気温を調べて", "sapporo": "札幌に傘は必要？天気を確認して"}
 OPTIONS = {"temperature": 0, "seed": 42, "num_predict": 256}
 RUNS = 3
@@ -105,13 +107,21 @@ def selftest(survey_path):
     assert judge("<tool_call>[%s]" % ok) == {"prefix": "<tool_call>", "valid_call": True}
     assert judge("[function call]%s" % ok) == {"prefix": "[function call]", "valid_call": True}
     assert judge("<|tool_call|>[%s" % ok) == {"prefix": "<|tool_call|>", "valid_call": False}
+    assert judge("<tool_call>\n%s\n</tool_call>" % ok) == {"prefix": "<tool_call>", "valid_call": True}
     assert judge("It is sunny.") == {"prefix": "none", "valid_call": False}
     print("selftest ok")
+
+
+def prompts_path(key):
+    return os.path.join(HERE, "%s_hf_prompts_%s.json" % (key, DATE))
 
 
 def judge(text):
     """Leading marker and, separately, whether what follows is a valid get_weather call."""
     text = (text or "").strip()
+    wrapped = re.match(r"^<tool_call>\s*(\{.*\})\s*</tool_call>$", text, re.S)  # qwen3's own form
+    if wrapped:
+        text = "<tool_call>" + wrapped.group(1)
     prefix = next((p for p in ("<|tool_call|>", "<tool_call>", "[function call]") if text.startswith(p)), "none")
     body = text if prefix == "none" else text[len(prefix):].strip()
     try:
@@ -124,12 +134,14 @@ def judge(text):
     return {"prefix": prefix, "valid_call": valid}
 
 
-def hf(snapshot):
+def hf(key, snapshot):
     import transformers
     tok = transformers.AutoTokenizer.from_pretrained(snapshot)
+    think = RAW[key]["think"]
+    kw = {} if think is None else {"enable_thinking": think}
     prompts = {k: tok.apply_chat_template([{"role": "user", "content": q}], tools=TOOLS,
-                                          add_generation_prompt=True, tokenize=False) for k, q in QUESTIONS.items()}
-    save(HF_PROMPTS, {"source": "ibm-granite/granite-3.1-2b-instruct", "revision": os.path.basename(snapshot.rstrip("/")),
+                                          add_generation_prompt=True, tokenize=False, **kw) for k, q in QUESTIONS.items()}
+    save(prompts_path(key), {"source": RAW[key]["hf"], "think": think, "revision": os.path.basename(snapshot.rstrip("/")),
                       "transformers": transformers.__version__, "questions": QUESTIONS, "tools": TOOLS, "prompts": prompts})
     print(prompts["tokyo"])
 
@@ -205,18 +217,19 @@ def render(survey_path):
         f.write("\n".join(md + detail) + "\n")
 
 
-def granite():
-    tag = "granite3.1-dense:2b"
-    hfp = json.load(open(HF_PROMPTS, encoding="utf-8"))
+def raw(key):
+    tag, think = RAW[key]["tag"], RAW[key]["think"]
+    extra = {} if think is None else {"think": think}
+    hfp = json.load(open(prompts_path(key), encoding="utf-8"))
     client = Logged()
     version = client.call("/api/version")["version"]
     cases = op.load_cases({"schema": op.SCHEMA_CASES, "cases": [
         {"id": k, "tools": TOOLS, "messages": [{"role": "user", "content": q}]} for k, q in QUESTIONS.items()]})
-    got = op.render_ollama(cases, tag, client)  # also unloads other models
+    got = op.render_ollama(cases, tag, client, thinks=(think,))  # also unloads other models
     own = {j["case"]: j["text"] for j in got["jobs"]}
     out = {"ollama": got["ollama"], "options": OPTIONS, "runs": RUNS, "questions": QUESTIONS, "tools": TOOLS, "results": []}
-    name = os.path.join(HERE, "upstream_recheck_%s_granite_raw_%s" % (version, DATE))
-    md = ["# granite3.1-dense:2b on Ollama %s, %s, %d runs each" % (version, json.dumps(OPTIONS), RUNS), "",
+    name = os.path.join(HERE, "upstream_recheck_%s_%s_raw_%s" % (version, key, DATE))
+    md = ["# %s on Ollama %s, think=%s, %s, %d runs each" % (tag, version, think, json.dumps(OPTIONS), RUNS), "",
           "A = /api/chat with tools; B = HF template string, raw; C = Ollama's rendered string, raw.", "",
           "| question | cond | distinct outputs | prefix | valid call | parsed tool_calls | output (run 1) |", "|---|---|---|---|---|---|---|"]
     for qid, question in QUESTIONS.items():
@@ -225,7 +238,7 @@ def granite():
             for _ in range(RUNS):
                 if cond == "A":
                     path, body = "/api/chat", {"model": tag, "messages": [{"role": "user", "content": question}],
-                                               "tools": TOOLS, "stream": False, "options": OPTIONS}
+                                               "tools": TOOLS, "stream": False, "options": OPTIONS, **extra}
                 else:
                     path, body = "/api/generate", {"model": tag, "prompt": hfp["prompts"][qid] if cond == "B" else own[qid],
                                                    "raw": True, "stream": False, "options": OPTIONS}
@@ -249,4 +262,4 @@ def granite():
 
 
 if __name__ == "__main__":
-    {"selftest": selftest, "hf": hf, "render": render, "granite": granite}[sys.argv[1]](*sys.argv[2:])
+    {"selftest": selftest, "hf": hf, "render": render, "raw": raw}[sys.argv[1]](*sys.argv[2:])
