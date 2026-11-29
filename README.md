@@ -5,6 +5,13 @@ Does the prompt Ollama builds match the one the model's Hugging Face chat templa
 tokens with the model's own tokenizer, and puts each difference into a coarse category.
 It reports differences. It does not say why they exist and does not propose fixes.
 
+**Related:** [codewithcid/tokparity](https://github.com/codewithcid/tokparity) is
+differential testing for tokenizer implementations: it compares the token ids of ports
+(llama.cpp, Ollama, tokenizers.js) with Hugging Face `tokenizers` on the same text, and
+its README lists chat templates as out of scope (read 2026-11-28). chatparity works one
+layer up, on the string the chat template renders, and does not test tokenizer
+implementations. The two are complementary.
+
 ## 10 small models (Ollama 0.32.9, 2026-11-28)
 
 Cells: category of the difference (HF tokens vs Ollama tokens). `match` = byte-identical.
